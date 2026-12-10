@@ -34,7 +34,7 @@ Three parts: the `GameCore` Swift package (rules, state, persistence), the `Desi
 - Subtraction is generated as addition reversed and division as multiplication reversed, so they share those ranges in `GameSettings`.
 - Personal best compares rounds with `GameSettings.hasSameRules(as:)`, which ignores ranges that no enabled operation uses.
 - Only rounds and practice settings are stored. XP, stars, the current level, the career rank and the daily streak are computed from the rounds (`LevelProgress`, `Rank`, `DailyStreak`), so don't add stored counters.
-- Level rounds always use `GameSettings.standard` (120 s). `GameModel.settings` is the custom training drill, and its `duration` is the chosen length for every drill. The level config is `LevelTable`; the preset drills are `Drill.all`.
+- Level rounds always use `GameSettings.standard` (120 s) and end as soon as the target is reached. Stars come from `RoundResult.finishTime`; rounds saved without one ran the full time and are starred by score. `GameModel.settings` is the custom training drill, and its `duration` is the chosen length for every drill. The level config is `LevelTable`; the preset drills are `Drill.all`.
 - Rounds are identified by their settings, not by a stored drill name (`Drill.title(for:)`).
 - Levels are played on the Home page (`.home`), drills on `.training`. `summary` outlives the results screen so the chart can celebrate a cleared level; changing page clears it.
 - The sidebar is disabled while a round runs, and `GameModel.show(_:)` refuses to switch pages then.
@@ -48,7 +48,7 @@ The Xcode project is maintained by hand (no generator). `MacApp/` is a synchroni
 
 ## Product constraints
 
-- Gameplay matches Zetamac: 120 s round, input checked on every keystroke, auto-advance on a correct answer, no penalty for wrong input, score is the number solved. Defaults are (2–100) + (2–100) and (2–12) × (2–100).
+- Gameplay matches Zetamac, except that a level stops at its target (training always runs the clock out): 120 s round, input checked on every keystroke, auto-advance on a correct answer, no penalty for wrong input, score is the number solved. Defaults are (2–100) + (2–100) and (2–12) × (2–100).
 - Fully offline: no network calls, accounts or analytics. The sandbox has no network entitlement; keep it that way.
 - No third-party dependencies.
 - macOS 14+ deployment target, built with Xcode 26 in Swift 6 language mode.

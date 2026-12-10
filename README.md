@@ -4,7 +4,7 @@ A native macOS mental-math game that follows the default rules of [Zetamac](http
 
 ## How it plays
 
-You get 120 seconds and one problem at a time. Type the answer and the next problem appears as soon as it's correct. There's no Enter key and no penalty for a typo. Your score is the number of problems solved.
+You get 120 seconds and one problem at a time. A level ends early once you reach its target. Type the answer and the next problem appears as soon as it's correct. There's no Enter key and no penalty for a typo. Your score is the number of problems solved.
 
 | Operation | Default range |
 | --- | --- |
@@ -21,7 +21,7 @@ You start as a freshman and get promoted every five levels: math club kid, summe
 
 ## Levels
 
-There are 30 levels, each one round with a score to reach: 15 for level 1 and 2 more for every level after. Reaching it unlocks the next. Scoring 5 or 10 over the target earns a second or third star.
+There are 30 levels, each one round with a score to reach: 15 for level 1 and 2 more for every level after. The round ends the moment you reach it, which unlocks the next level. Finishing faster earns a second or third star, at the pace that would solve 5 or 10 over the target in 120 seconds. For level 1 that means within 90 or 72 seconds.
 
 Levels always use the rules above. Training rounds earn XP and keep your daily streak going, but don't clear levels. XP is the total number of problems you've ever solved.
 
