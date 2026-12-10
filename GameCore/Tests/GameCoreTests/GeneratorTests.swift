@@ -6,7 +6,60 @@ private func problems(_ operation: MathOperation, count: Int = 20_000) -> [Probl
     return (0..<count).map { _ in generator.next() }
 }
 
+/// The parts of a one-operation problem.
+private extension Problem {
+    var parts: (operation: MathOperation, lhs: Int, rhs: Int)? {
+        guard case .binary(let operation, .number(let lhs), .number(let rhs)) = expression else { return nil }
+        return (operation, lhs, rhs)
+    }
+
+    var lhs: Int { parts!.lhs }
+    var rhs: Int { parts!.rhs }
+    var operation: MathOperation { parts!.operation }
+}
+
+/// Every step must stay a positive whole number, so nobody has to type a minus or a decimal.
+private func isClean(_ expression: Expression) -> Bool {
+    switch expression {
+    case .number(let n): n > 0
+    case .square(let inner): isClean(inner)
+    case .root(let inner): isClean(inner) && expression.value * expression.value == inner.value
+    case .binary(let operation, let left, let right):
+        isClean(left) && isClean(right) && expression.value > 0
+            && (operation != .divide || left.value % right.value == 0)
+    }
+}
+
 @Suite struct GeneratorTests {
+    @Test(arguments: SpecialDrill.allCases)
+    func trainingTypesOnlyUsePositiveWholeNumbers(type: SpecialDrill) {
+        var generator = ProblemGenerator(settings: GameSettings(enabled: [], special: type), seed: 11)
+        for _ in 0..<20_000 {
+            let problem = generator.next()
+            #expect(isClean(problem.expression), "\(problem.text)")
+        }
+    }
+
+    @Test func levelsNeverSeeTrainingTypes() {
+        #expect(GameSettings.standard.special == nil)
+        var generator = ProblemGenerator(settings: .standard, seed: 8)
+        for _ in 0..<5_000 {
+            let problem = generator.next()
+            #expect(problem.parts != nil, "\(problem.text)")
+        }
+    }
+
+    @Test func parenthesesAppearOnlyWherePrecedenceNeedsThem() {
+        let sum = Expression.binary(.add, .number(7), .number(8))
+        let product = Expression.binary(.multiply, .number(8), .number(6))
+        #expect(Expression.binary(.multiply, sum, .number(6)).text == "(7 + 8) × 6")
+        #expect(Expression.binary(.add, .number(7), product).text == "7 + 8 × 6")
+        #expect(Expression.binary(.subtract, .number(20), sum).text == "20 − (7 + 8)")
+        #expect(Expression.square(sum).text == "(7 + 8)²")
+        #expect(Expression.root(.number(196)).text == "√196")
+        #expect(Expression.root(.number(196)).value == 14)
+    }
+
     @Test func additionStaysInRange() {
         let all = problems(.add)
         #expect(all.allSatisfy { (2...100).contains($0.lhs) && (2...100).contains($0.rhs) })
