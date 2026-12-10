@@ -27,6 +27,10 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Theme.background)
+        // Also turns off the keyboard shortcuts underneath, so a cutscene can't be lost to ⌘↩.
+        .disabled(model.promotion != nil)
+        .promotionOverlay(
+            promotionInfo, delay: model.isPromotionReplay ? 0 : 0.9, onClose: model.dismissPromotion)
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
             case .customDrill: CustomDrillSheet(model: model)
@@ -36,6 +40,16 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refreshStreak() }
         }
+    }
+
+    private var promotionInfo: PromotionInfo? {
+        guard let rank = model.promotion, let previous = rank.previous,
+              let level = model.progress.table.level(rank.firstLevel - 1)
+        else { return nil }
+        return PromotionInfo(
+            rank: rank.rawValue, title: rank.title, previousTitle: previous.title,
+            tagline: rank.tagline, mentorLine: MentorAdvice.promotion(to: rank),
+            level: level.number, stars: model.progress.stars(on: level))
     }
 
     @ViewBuilder private var page: some View {
