@@ -18,7 +18,9 @@ private func result(_ score: Int, at seconds: TimeInterval, level: Int? = nil) -
 @Suite struct StoreTests {
     @Test func roundsAndSettingsSurviveReopening() throws {
         let url = try temporaryFolder().appending(path: "test.store")
-        let older = result(12, at: 100, level: 1)
+        let older = RoundResult(
+            date: Date(timeIntervalSince1970: 100), settings: .standard,
+            score: 15, fastestAnswer: 1.5, level: 1, finishTime: 64.5)
         let newer = result(20, at: 200)
         do {
             let store = try SwiftDataGameStore(url: url)
