@@ -28,40 +28,55 @@ public struct StatTile: View {
     }
 }
 
-/// A drill to start with one click.
-public struct DrillCard: View {
+/// A drill to start with one click, with its report-card grade.
+public struct DrillChip: View {
     let title: String
-    let detail: String
-    let best: Int?
+    let grade: String?
+    let isFailing: Bool
+    let isAssigned: Bool
     let action: () -> Void
     @State private var isHovered = false
 
-    public init(title: String, detail: String, best: Int?, action: @escaping () -> Void) {
+    /// A drill never played has no `grade`.
+    public init(
+        title: String, grade: String?, isFailing: Bool = false, isAssigned: Bool = false,
+        action: @escaping () -> Void
+    ) {
         self.title = title
-        self.detail = detail
-        self.best = best
+        self.grade = grade
+        self.isFailing = isFailing
+        self.isAssigned = isAssigned
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(Theme.Fonts.serif(20)).foregroundStyle(Theme.ink)
-                Text(detail).font(Theme.Fonts.body).foregroundStyle(Theme.inkSoft)
-                Text(best.map { "BEST \($0)" } ?? "NOT TRIED YET")
-                    .font(Theme.Fonts.label)
-                    .foregroundStyle(Theme.accent)
-                    .padding(.top, 4)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(grade ?? "NEW")
+                    .font(Theme.Fonts.number(grade == nil ? 11 : 20))
+                    .foregroundStyle(grade == nil ? Theme.inkSoft : isFailing ? Theme.loss : Theme.accent)
+                    .frame(height: 24)
             }
-            .card()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Theme.background, in: .rect(cornerRadius: Theme.Radius.small))
             .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.large)
-                    .strokeBorder(isHovered ? Theme.accent : .clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: Theme.Radius.small)
+                    .strokeBorder(
+                        isHovered ? Theme.accent : isAssigned ? Theme.gold : Theme.border,
+                        lineWidth: 1.5)
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
+        .accessibilityLabel("\(title), \(grade.map { "grade \($0)" } ?? "not tried yet")")
     }
 }
 

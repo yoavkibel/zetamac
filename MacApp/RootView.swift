@@ -65,10 +65,14 @@ struct RootView: View {
                     .padding([.vertical, .trailing], 20)
             }
         case .training:
-            if model.screen == .ready {
-                TrainingView(model: model)
-            } else {
-                PlayfieldView(model: model)
+            HStack(spacing: 0) {
+                if model.screen == .ready {
+                    TrainingView(model: model)
+                } else {
+                    PlayfieldView(model: model)
+                }
+                StudyPanel(model: model)
+                    .padding([.vertical, .trailing], 20)
             }
         }
     }
