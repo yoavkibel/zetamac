@@ -49,6 +49,10 @@ public final class GameModel {
     public private(set) var roundLevel: Level?
     public private(set) var secondsLeft = 0
     public private(set) var summary: Summary?
+    /// The rank whose promotion is on screen, or about to be.
+    public private(set) var promotion: Rank?
+    /// True when the player asked to see it again, so it can start at once.
+    public private(set) var isPromotionReplay = false
     /// Set when loading or saving failed.
     public private(set) var storageError: String?
 
@@ -98,6 +102,22 @@ public final class GameModel {
         MentorAdvice.make(progress: progress, summary: summary)
     }
 
+    /// The rank to show on the character. It stays the old one until a promotion has been seen.
+    public var shownRank: Rank {
+        promotion?.previous ?? progress.rank
+    }
+
+    /// Plays the promotion into `rank`. Does nothing during a round or for the starting rank.
+    public func showPromotion(_ rank: Rank) {
+        guard round == nil, rank.previous != nil else { return }
+        isPromotionReplay = true
+        promotion = rank
+    }
+
+    public func dismissPromotion() {
+        promotion = nil
+    }
+
     /// Starts the first level not yet completed.
     public func playCurrentLevel() {
         start(level: progress.currentLevel)
@@ -130,6 +150,7 @@ public final class GameModel {
         guard round == nil else { return }
         self.page = page
         summary = nil
+        promotion = nil
         screen = .ready
     }
 
@@ -153,6 +174,7 @@ public final class GameModel {
         roundLevel = level
         secondsLeft = rules.duration
         summary = nil
+        promotion = nil
         sheet = nil
         screen = .playing
     }
@@ -216,6 +238,10 @@ public final class GameModel {
             previousBest: previousBest,
             level: level,
             completedNewLevel: !wasCompleted && level.map(progress.isCompleted) == true)
+        if let level, summary?.completedNewLevel == true, progress.rank != Rank(level: level.number) {
+            isPromotionReplay = false
+            promotion = progress.rank
+        }
         round = nil
         roundLevel = nil
         secondsLeft = 0

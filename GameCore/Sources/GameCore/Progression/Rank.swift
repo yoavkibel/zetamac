@@ -12,6 +12,7 @@ public enum Rank: Int, CaseIterable, Sendable {
 
     public var firstLevel: Int { (rawValue - 1) * Self.levelsPerRank + 1 }
     public var next: Rank? { Rank(rawValue: rawValue + 1) }
+    public var previous: Rank? { Rank(rawValue: rawValue - 1) }
 
     public var title: String {
         switch self {
