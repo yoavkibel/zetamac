@@ -43,13 +43,18 @@ public struct MentorAdvice: Equatable, Sendable {
             mood: .idle)
     }
 
+    /// What he says about a promotion into `rank`.
+    public static func promotion(to rank: Rank) -> String {
+        "Promoted to \(rank.title.lowercased()). Clearly a clerical error."
+    }
+
     private static func cleared(_ level: Level, progress: LevelProgress) -> String {
         if progress.isMapComplete {
             return "Hedge fund manager. I hate that you made it."
         }
         let rank = Rank(level: progress.currentLevel.number)
         if rank != Rank(level: level.number) {
-            return "Promoted to \(rank.title.lowercased()). Clearly a clerical error."
+            return promotion(to: rank)
         }
         return "Level \(level.number) cleared. Don't get excited. Next target: \(progress.currentLevel.target)."
     }

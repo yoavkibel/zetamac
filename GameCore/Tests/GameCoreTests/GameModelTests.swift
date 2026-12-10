@@ -109,6 +109,38 @@ import Testing
         #expect(model.summary == nil)
     }
 
+    @Test func clearingTheLastLevelOfARankPromotes() throws {
+        let clock = Clock()
+        let model = makeModel(try SwiftDataGameStore(url: nil), clock)
+        for number in 1...5 {
+            #expect(model.promotion == nil)
+            model.playCurrentLevel()
+            try finishRound(model, clock, solving: LevelTable.standard.levels[number - 1].target)
+        }
+        #expect(model.promotion == .mathClubKid)
+        #expect(model.shownRank == .freshman, "no spoilers until it has been seen")
+
+        model.dismissPromotion()
+        #expect(model.shownRank == .mathClubKid)
+
+        model.play(level: 5)
+        try finishRound(model, clock, solving: LevelTable.standard.levels[4].target)
+        #expect(model.promotion == nil, "clearing it again is not a promotion")
+    }
+
+    @Test func promotionsReplayOnlyOutsideARoundAndAboveTheFirstRank() throws {
+        let model = makeModel(try SwiftDataGameStore(url: nil), Clock())
+        model.showPromotion(.freshman)
+        #expect(model.promotion == nil)
+
+        model.showPromotion(.analyst)
+        #expect(model.promotion == .analyst)
+        model.playCurrentLevel()
+        #expect(model.promotion == nil)
+        model.showPromotion(.analyst)
+        #expect(model.promotion == nil)
+    }
+
     @Test func quittingRecordsNothing() throws {
         let model = makeModel(try SwiftDataGameStore(url: nil), Clock())
         model.playCurrentLevel()

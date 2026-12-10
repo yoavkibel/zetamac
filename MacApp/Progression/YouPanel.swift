@@ -6,12 +6,13 @@ import SwiftUI
 /// Nothing here animates, so it can stay up during a round.
 struct YouPanel: View {
     let model: GameModel
+    @State private var isHoveringCharacter = false
 
     static let width: CGFloat = 296
 
     var body: some View {
         let progress = model.progress
-        let rank = progress.rank
+        let rank = model.shownRank
         let stars = progress.table.levels.reduce(0) { $0 + progress.stars(on: $1) }
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -22,8 +23,7 @@ struct YouPanel: View {
                     .font(Theme.Fonts.body)
                     .foregroundStyle(Theme.inkSoft)
             }
-            AvatarCard(rank: rank.rawValue)
-                .frame(minHeight: 150, maxHeight: 380)
+            character(rank)
 
             HStack(spacing: 8) {
                 StatTile(
@@ -35,7 +35,7 @@ struct YouPanel: View {
 
             StreakCandles(count: model.dailyStreak, isActive: model.playedToday)
 
-            promotion(progress)
+            nextPromotion(progress, from: rank)
 
             Spacer(minLength: 0)
 
@@ -56,14 +56,44 @@ struct YouPanel: View {
         .frame(maxHeight: .infinity)
     }
 
-    @ViewBuilder private func promotion(_ progress: LevelProgress) -> some View {
-        if let next = progress.rank.next {
+    /// The character window. Clicking it plays the last promotion again.
+    private func character(_ rank: Rank) -> some View {
+        let canReplay = rank.previous != nil && model.screen != .playing
+        return Button {
+            model.showPromotion(rank)
+        } label: {
+            AvatarCard(rank: rank.rawValue)
+                .overlay(alignment: .bottom) {
+                    if canReplay && isHoveringCharacter {
+                        Text("↻  REPLAY PROMOTION")
+                            .font(Theme.Fonts.label)
+                            .foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .panel()
+                            .padding(.bottom, 12)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        // `disabled` would dim the art, so a click that can't replay is just ignored.
+        .allowsHitTesting(canReplay)
+        .focusable(canReplay)
+        .onHover { isHoveringCharacter = $0 }
+        .accessibilityLabel(canReplay ? "Replay promotion" : rank.title)
+        .promotionSource()
+        .frame(minHeight: 150, maxHeight: 380)
+    }
+
+    @ViewBuilder private func nextPromotion(_ progress: LevelProgress, from rank: Rank) -> some View {
+        if let next = rank.next {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(next.title) at level \(next.firstLevel)")
                     .font(Theme.Fonts.body)
                     .foregroundStyle(Theme.inkSoft)
                 ProgressBar(
-                    value: Double(progress.currentLevel.number - progress.rank.firstLevel)
+                    value: Double(progress.currentLevel.number - rank.firstLevel)
                         / Double(Rank.levelsPerRank))
                     .accessibilityLabel("Progress to promotion")
             }

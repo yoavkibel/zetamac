@@ -19,7 +19,13 @@ struct MathRushApp: App {
         // For trying things out without touching real progress.
         if ProcessInfo.processInfo.environment["MATHRUSH_IN_MEMORY"] != nil,
            let memory = try? SwiftDataGameStore(url: nil) {
-            return GameModel(store: memory)
+            let model = GameModel(store: memory)
+            // MATHRUSH_PROMOTION=2 opens a promotion without playing five levels.
+            if let number = ProcessInfo.processInfo.environment["MATHRUSH_PROMOTION"].flatMap(Int.init),
+               let rank = Rank(rawValue: number) {
+                model.showPromotion(rank)
+            }
+            return model
         }
         #endif
         do {
