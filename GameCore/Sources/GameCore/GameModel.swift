@@ -29,7 +29,7 @@ public final class GameModel {
         /// True when this round cleared a level for the first time.
         public let completedNewLevel: Bool
 
-        public var stars: Int { level?.stars(for: result.score) ?? 0 }
+        public var stars: Int { level?.stars(for: result) ?? 0 }
         public var personalBest: Int { max(result.score, previousBest ?? 0) }
         public var isNewBest: Bool { result.score > (previousBest ?? 0) }
     }
@@ -149,7 +149,7 @@ public final class GameModel {
         guard round == nil else { return }
         page = level == nil ? .training : .home
         let time = now()
-        round = RoundEngine(settings: rules, seed: makeSeed(), startTime: time)
+        round = RoundEngine(settings: rules, seed: makeSeed(), startTime: time, target: level?.target)
         roundLevel = level
         secondsLeft = rules.duration
         summary = nil
@@ -165,7 +165,7 @@ public final class GameModel {
         return solved
     }
 
-    /// Updates the countdown and ends the round when time is up.
+    /// Updates the countdown and ends the round when time is up or the level target is reached.
     public func tick() {
         guard let round else { return }
         let time = now()

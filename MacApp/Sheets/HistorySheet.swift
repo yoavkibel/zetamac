@@ -19,7 +19,7 @@ struct HistorySheet: View {
                         }
                         Spacer()
                         if let level = level(of: result) {
-                            StarRow(count: level.stars(for: result.score))
+                            StarRow(count: level.stars(for: result))
                         }
                         Text("\(result.score)")
                             .font(.title2.monospacedDigit())

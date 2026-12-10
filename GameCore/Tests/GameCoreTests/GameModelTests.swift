@@ -10,9 +10,9 @@ import Testing
         GameModel(store: store, now: { clock.time }, makeSeed: { 7 })
     }
 
-    /// Solves `count` problems and runs out the clock.
+    /// Solves up to `count` problems. A level ends at its target; otherwise the clock runs out.
     private func finishRound(_ model: GameModel, _ clock: Clock, solving count: Int) throws {
-        for _ in 0..<count {
+        for _ in 0..<count where model.round != nil {
             let answer = try #require(model.round?.problem.answer)
             let solved = model.submit(String(answer))
             #expect(solved)
@@ -34,7 +34,8 @@ import Testing
 
         #expect(model.screen == .results)
         #expect(model.summary?.completedNewLevel == true)
-        #expect(model.summary?.stars == 1)
+        // The fake clock never moved, so this was instant.
+        #expect(model.summary?.stars == 3)
         #expect(model.progress.currentLevel.number == 2)
         #expect(model.dailyStreak == 1 && model.playedToday)
         #expect(try store.load().history.map(\.level) == [1])
