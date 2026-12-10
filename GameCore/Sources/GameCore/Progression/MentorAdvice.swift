@@ -43,6 +43,47 @@ public struct MentorAdvice: Equatable, Sendable {
             mood: .idle)
     }
 
+    /// What he says on the Training page.
+    public static func training(_ transcript: Transcript) -> MentorAdvice {
+        let drill = transcript.assigned
+        if let grade = transcript.grade(for: drill) {
+            if grade == .a {
+                return MentorAdvice(message: "A in everything. Go outside. You won't know how.", mood: .happy)
+            }
+            return MentorAdvice(
+                message: "\(grade.letter) in \(drill.title.lowercased()). I've seen better from a broken printer. Sit down.",
+                mood: .encouraging)
+        }
+        if transcript.grades.isEmpty {
+            return MentorAdvice(
+                message: "After hours. Good. Fewer witnesses. Start with \(drill.title.lowercased()).", mood: .idle)
+        }
+        return MentorAdvice(
+            message: "You've never tried \(drill.title.lowercased()). I can guess how it goes.", mood: .idle)
+    }
+
+    /// What he says about a finished training round.
+    public static func drillResult(_ summary: GameModel.Summary) -> MentorAdvice {
+        let result = summary.result
+        if result.score == 0 {
+            return MentorAdvice(message: "Zero. Were you napping on the desk?", mood: .encouraging)
+        }
+        guard let drill = Drill.matching(result.settings) else {
+            return MentorAdvice(
+                message: "\(result.score) on rules you wrote yourself. Bold to grade your own homework.", mood: .idle)
+        }
+        let grade = Grade(pace: result.problemsPerMinute, par: drill.parPace)
+        let line: String
+        switch grade {
+        case .a, .aMinus: line = "Annoyingly good. Don't tell anyone I said that."
+        case .bPlus, .b, .bMinus: line = "Adequate. Nobody gets a bonus for adequate."
+        case .cPlus, .c, .cMinus: line = "The cleaning crew was checking your work. They winced."
+        case .d, .f: line = "Burn the scratch paper. Leave no evidence."
+        }
+        return MentorAdvice(
+            message: "\(grade.letter). \(line)", mood: grade >= .bMinus ? .happy : .encouraging)
+    }
+
     /// What he says about a promotion into `rank`.
     public static func promotion(to rank: Rank) -> String {
         "Promoted to \(rank.title.lowercased()). Clearly a clerical error."

@@ -42,6 +42,8 @@ public final class GameModel {
     public private(set) var settings: GameSettings
     public private(set) var history: [RoundResult]
     public private(set) var progress: LevelProgress
+    /// The training report card, computed again after each round.
+    public private(set) var transcript: Transcript
     public private(set) var dailyStreak = 0
     public private(set) var playedToday = false
     public private(set) var round: RoundEngine?
@@ -95,6 +97,7 @@ public final class GameModel {
         settings = data.settings.isValid ? data.settings : .standard
         history = data.history
         progress = LevelProgress(history: data.history, table: table)
+        transcript = Transcript(history: data.history, now: date(), calendar: calendar)
         refreshStreak()
     }
 
@@ -213,8 +216,9 @@ public final class GameModel {
         screen = .ready
     }
 
+    /// Saves the custom drill. The training-only types are fixed drills, never the custom one.
     public func update(settings newSettings: GameSettings) {
-        guard newSettings.isValid else { return }
+        guard newSettings.isValid, newSettings.special == nil else { return }
         settings = newSettings
         persist { try store.save(newSettings) }
     }
@@ -222,6 +226,7 @@ public final class GameModel {
     /// Call when the app becomes active, since the day may have changed.
     public func refreshStreak() {
         let today = date()
+        transcript = Transcript(history: history, now: today, calendar: calendar)
         dailyStreak = DailyStreak.length(dates: history.map(\.date), now: today, calendar: calendar)
         playedToday = history.contains { calendar.isDate($0.date, inSameDayAs: today) }
     }
