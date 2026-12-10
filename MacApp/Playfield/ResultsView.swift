@@ -9,10 +9,8 @@ struct ResultsView: View {
         VStack(spacing: 16) {
             if let summary = model.summary {
                 let result = summary.result
-                if summary.level != nil {
-                    MentorBubble(advice: model.advice)
-                        .frame(maxWidth: 480)
-                }
+                MentorBubble(advice: summary.level != nil ? model.advice : .drillResult(summary))
+                    .frame(maxWidth: 480)
                 Text(title(summary)).font(Theme.Fonts.title)
                 if summary.level != nil {
                     StarRow(count: summary.stars).font(.largeTitle)

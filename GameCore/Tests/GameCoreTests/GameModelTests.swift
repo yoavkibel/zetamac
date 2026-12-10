@@ -147,4 +147,19 @@ import Testing
         model.quit()
         #expect(model.history.isEmpty && model.screen == .ready)
     }
+
+    @Test func trainingTypesPlayThroughAndNeverBecomeTheCustomDrill() throws {
+        let clock = Clock()
+        let model = makeModel(try SwiftDataGameStore(url: nil), clock)
+        let gauntlet = try #require(Drill.all.first { $0.title == "Gauntlet" })
+        model.start(gauntlet)
+        try finishRound(model, clock, solving: 3)
+        #expect(model.transcript.grade(for: gauntlet) != nil)
+        #expect(model.transcript.solvedToday == 3)
+        #expect(model.progress.currentLevel.number == 1)
+
+        let before = model.settings
+        model.update(settings: gauntlet.settings(duration: 60))
+        #expect(model.settings == before)
+    }
 }

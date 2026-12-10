@@ -46,6 +46,38 @@ public struct AvatarCard: View {
     }
 }
 
+/// The character working late in the room that goes with the rank. It fills the space it is given.
+/// The desk gets messier in steps, with no animation, so it can change while someone is typing.
+public struct StudyCard: View {
+    /// The number of clutter layers.
+    public static let maxClutter = 4
+
+    let rank: Int
+    let clutter: Int
+
+    public init(rank: Int, clutter: Int) {
+        self.rank = rank
+        self.clutter = min(max(clutter, 0), Self.maxClutter)
+    }
+
+    public var body: some View {
+        // Every layer shares one canvas, so filling the same frame keeps them lined up.
+        Color.clear
+            .overlay { layer("study-\(rank)") }
+            .overlay {
+                ForEach(0..<clutter, id: \.self) { layer("clutter-\($0 + 1)") }
+            }
+            .clipShape(.rect(cornerRadius: Theme.Radius.medium))
+            .accessibilityHidden(true)
+    }
+
+    private func layer(_ name: String) -> some View {
+        Image(name, bundle: .module)
+            .resizable()
+            .scaledToFill()
+    }
+}
+
 /// Marty, the senior PM.
 public struct Mentor: View {
     public init() {}
