@@ -7,13 +7,19 @@ public struct MapNode: Identifiable, Equatable, Sendable {
     public let detail: String
     /// Written beside the node.
     public let label: String?
+    /// The rank reached at this level. Its character waits here, obscured, while the node is locked.
+    public let unlocksRank: Int?
     public var id: Int { number }
 
-    public init(number: Int, state: LevelState, detail: String, label: String? = nil) {
+    public init(
+        number: Int, state: LevelState, detail: String, label: String? = nil,
+        unlocksRank: Int? = nil
+    ) {
         self.number = number
         self.state = state
         self.detail = detail
         self.label = label
+        self.unlocksRank = unlocksRank
     }
 }
 
@@ -37,6 +43,7 @@ public struct LevelMapView: View {
     let onSelect: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var stage = Stage.settled
     @State private var flipAngle = 0.0
     @State private var hop = 1.0
@@ -55,6 +62,7 @@ public struct LevelMapView: View {
     private static let top: CGFloat = 400
     private static let bottom: CGFloat = 400
     private static let tokenHeight: CGFloat = 96
+    private static let previewHeight: CGFloat = 108
     /// How far each point strays from the straight trend, repeating.
     private static let jitter: [CGFloat] = [0, 9, -7, 11, -10, 4, -4]
     private static let space = "levelMap"
@@ -93,6 +101,7 @@ public struct LevelMapView: View {
                 ScrollView(.horizontal) {
                     ZStack(alignment: .topLeading) {
                         chart
+                        previews
                         ForEach(nodes) { node in
                             button(node)
                         }
@@ -248,6 +257,34 @@ public struct LevelMapView: View {
                     open = close
                 }
             }
+        }
+    }
+
+    /// The characters still to be unlocked: the next one greyed out, the rest blacked out.
+    private var previews: some View {
+        let locked = nodes.filter { $0.unlocksRank != nil && shownState($0) == .locked }
+        return ForEach(locked) { node in
+            if let rank = node.unlocksRank {
+                let point = center(node.number)
+                preview(rank, isNext: node.number == locked.first?.number)
+                    .frame(width: Self.previewHeight * 0.65, height: Self.previewHeight)
+                    .position(x: point.x, y: point.y - (LevelNode.size + Self.previewHeight) / 2)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+
+    @ViewBuilder private func preview(_ rank: Int, isNext: Bool) -> some View {
+        if isNext {
+            Avatar(rank: rank)
+                .grayscale(1)
+                // The dark suits vanish into the dark background any fainter than this.
+                .opacity(colorScheme == .dark ? 0.7 : 0.45)
+        } else {
+            Avatar(rank: rank)
+                .colorMultiply(.black)
+                // A rim, so the silhouette still reads on the dark background.
+                .shadow(color: colorScheme == .dark ? Theme.inkSoft : .clear, radius: 1.5)
         }
     }
 

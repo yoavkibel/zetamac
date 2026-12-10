@@ -43,11 +43,15 @@ struct HomeView: View {
             }
             if state == .locked { detail += ", locked" }
             let rank = Rank(level: level.number)
+            // Not tied to `state`: the map decides, as it lags behind during a celebration.
+            let milestone = level.number == rank.firstLevel && rank.previous != nil ? rank : nil
             let label: String? =
                 if state == .current { "TARGET \(level.target)" }
-                else if state == .locked && level.number == rank.firstLevel { rank.title.uppercased() }
+                else if state == .locked { milestone?.title.uppercased() }
                 else { nil }
-            return MapNode(number: level.number, state: state, detail: detail, label: label)
+            return MapNode(
+                number: level.number, state: state, detail: detail, label: label,
+                unlocksRank: milestone?.rawValue)
         }
     }
 
