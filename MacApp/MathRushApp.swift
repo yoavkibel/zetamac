@@ -7,11 +7,19 @@ struct MathRushApp: App {
 
     var body: some Scene {
         // A single window, so two windows can't drive the same round.
-        Window("MathRush", id: "main") {
+        Window("SumDrill", id: "main") {
             RootView(model: model)
                 .frame(minWidth: 1000, minHeight: 640)
         }
         .defaultSize(width: 1180, height: 820)
+        .commands {
+            // The stock item only says that no help is available. These open in the
+            // browser, so the app itself still needs no network access.
+            CommandGroup(replacing: .help) {
+                Link("SumDrill Support", destination: URL(string: "https://yoavkibel.github.io/sumdrill/")!)
+                Link("Privacy Policy", destination: URL(string: "https://yoavkibel.github.io/sumdrill/privacy.html")!)
+            }
+        }
     }
 
     private static func makeModel() -> GameModel {

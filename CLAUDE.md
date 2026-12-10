@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-MathRush (placeholder name) is a native macOS timed mental-math game in SwiftUI that follows the Zetamac default rules, with an iOS target planned for later.
+SumDrill is a native macOS timed mental-math game in SwiftUI that follows the Zetamac default rules, with an iOS target planned for later. The bundle ID is `com.yoavkibel.sumdrill`. The project, target, scheme and save folder keep the old name MathRush; only what users see says SumDrill. Don't change the bundle ID or save folder, or existing progress is lost.
 
 ## Commands
 
@@ -41,7 +41,7 @@ Three parts: the `GameCore` Swift package (rules, state, persistence), the `Desi
 - Levels are played on the Home page (`.home`), drills on `.training`. `summary` outlives the results screen so the chart can celebrate a cleared level; changing page clears it.
 - A first clear that changes rank sets `GameModel.promotion`, which plays the cutscene (`DesignSystem/Promotion`) over the app. The character shows `shownRank`, the old one, until it closes. Nothing is stored: replaying (click the character) is derived from the current rank. Only the freshman promotion has a story; the others go straight to the card, and level 30 has no finale yet.
 - The sidebar is disabled while a round runs, and `GameModel.show(_:)` refuses to switch pages then.
-- Saves are a SwiftData store under `~/Library/Containers/com.yoavkibel.mathrush/`. Model changes need to stay readable by existing stores or come with a migration. The version 0.1 `save.json` is imported once (`LegacySave`) and left in place.
+- Saves are a SwiftData store under `~/Library/Containers/com.yoavkibel.sumdrill/`. Model changes need to stay readable by existing stores or come with a migration. The version 0.1 `save.json` is imported once (`LegacySave`) and left in place.
 - Debug builds started with `MATHRUSH_IN_MEMORY=1` use a throwaway store. Use it when trying the app so test rounds don't land in real progress. Adding `MATHRUSH_PROMOTION=2` (up to 6) opens a promotion cutscene on launch.
 - The operation type is `MathOperation` to avoid clashing with Foundation's `Operation`.
 

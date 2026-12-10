@@ -1,6 +1,6 @@
 # Zetamac
 
-A native macOS mental-math game that follows the default rules of [Zetamac](https://arithmetic.zetamac.com). The app is called MathRush for now. It's an independent project with no connection to Zetamac.
+A native macOS mental-math game that follows the default rules of [Zetamac](https://arithmetic.zetamac.com). The app is called SumDrill. It's an independent project with no connection to Zetamac.
 
 ## How it plays
 
@@ -46,7 +46,7 @@ Open `MathRush.xcodeproj` and press Command-R, or build from the terminal:
 
 ```sh
 xcodebuild -project MathRush.xcodeproj -scheme MathRush -derivedDataPath build build
-open build/Build/Products/Debug/MathRush.app
+open build/Build/Products/Debug/SumDrill.app
 ```
 
 Run the tests:
