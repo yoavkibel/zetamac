@@ -1,6 +1,6 @@
 # MathRush: level map and progression plan
 
-Status: waiting for approval. Nothing here is built yet.
+Status: approved. Steps 1 and 2 of the build order are done.
 
 ## Where the code is now
 

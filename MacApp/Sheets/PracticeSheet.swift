@@ -1,7 +1,7 @@
 import GameCore
 import SwiftUI
 
-struct SettingsView: View {
+struct PracticeSheet: View {
     let model: GameModel
     @State private var draft: Draft
 
@@ -12,6 +12,10 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            Text("Practice").font(.title)
+            Text("Levels always use the standard rules. Practice earns XP and keeps your streak.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             Form {
                 Section("Addition and subtraction") {
                     toggle("Addition", .add)
@@ -38,19 +42,29 @@ struct SettingsView: View {
             HStack {
                 Button("Restore defaults") { draft = Draft(.standard) }
                 Spacer()
-                Button("Cancel") { model.screen = .home }
+                Button("Cancel") { model.sheet = nil }
                     .keyboardShortcut(.cancelAction)
                 Button("Save") {
-                    if let settings = draft.settings {
-                        model.update(settings: settings)
-                        model.screen = .home
-                    }
+                    save()
+                    model.sheet = nil
+                }
+                .disabled(draft.settings == nil)
+                Button("Start practice") {
+                    save()
+                    model.startPractice()
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(draft.settings == nil)
             }
         }
         .padding()
+        .frame(width: 480, height: 560)
+    }
+
+    private func save() {
+        if let settings = draft.settings {
+            model.update(settings: settings)
+        }
     }
 
     private func toggle(_ title: String, _ operation: MathOperation) -> some View {

@@ -1,17 +1,16 @@
 import GameCore
 import SwiftUI
 
-struct RootView: View {
+/// The left side: ready screen, the running round, or its result.
+struct PlayfieldView: View {
     let model: GameModel
 
     var body: some View {
         VStack(spacing: 0) {
             switch model.screen {
-            case .home: HomeView(model: model)
-            case .playing: GameView(model: model)
+            case .home: ReadyView(model: model)
+            case .playing: RoundView(model: model)
             case .results: ResultsView(model: model)
-            case .settings: SettingsView(model: model)
-            case .history: HistoryView(model: model)
             }
             if let error = model.storageError {
                 Text(error)
@@ -21,5 +20,6 @@ struct RootView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.textBackgroundColor))
     }
 }

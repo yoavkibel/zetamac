@@ -10,7 +10,11 @@ public struct SaveData: Codable, Equatable, Sendable {
     }
 }
 
+@MainActor
 public protocol GameStore {
+    /// History comes back oldest first.
     func load() throws -> SaveData
-    func save(_ data: SaveData) throws
+    func add(_ result: RoundResult) throws
+    /// Saves the practice settings.
+    func save(_ settings: GameSettings) throws
 }

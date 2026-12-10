@@ -27,12 +27,15 @@ Tests use Swift Testing and all live in the `GameCore` package; the app target h
 Two layers: the `GameCore` Swift package (rules, state, persistence) and the `MacApp` folder (SwiftUI views).
 
 - `GameCore` uses Foundation and Observation only, never AppKit, UIKit or SwiftUI.
-- `GameModel` (`@MainActor @Observable`) is the single object views bind to. It owns navigation (`screen`), the active round, history and saving. Its store, clock and random seed are injected so tests can run a whole round instantly.
+- `GameModel` (`@MainActor @Observable`) is the single object views bind to. It owns navigation (`screen`, `sheet`), the active round, history, progression and saving. Its store, clock, date, calendar and random seed are injected so tests can run a whole round instantly.
 - `RoundEngine` is a value type that never reads a clock. Every call takes the current time as a `Duration`, and answers at or after the deadline do not count. The views drive the countdown by calling `GameModel.tick()` in a loop.
 - `ProblemGenerator` is deterministic for a given seed. It picks from operations in `allCases` order because `Set` order changes between launches.
 - Subtraction is generated as addition reversed and division as multiplication reversed, so they share those ranges in `GameSettings`.
 - Personal best compares rounds with `GameSettings.hasSameRules(as:)`, which ignores ranges that no enabled operation uses.
-- Saves are one JSON file (`SaveData`) in the app's sandbox container, under `~/Library/Containers/com.yoavkibel.mathrush/`. A file that fails to decode is renamed aside before anything can overwrite it, so changes to `Codable` models need to stay readable by old saves or come with a migration.
+- Only rounds and practice settings are stored. XP, stars, the current level and the daily streak are computed from the rounds (`Progress`, `DailyStreak`), so don't add stored counters.
+- Level rounds always use `GameSettings.standard`; `GameModel.settings` applies to practice only. The level config is `LevelTable`.
+- Saves are a SwiftData store under `~/Library/Containers/com.yoavkibel.mathrush/`. Model changes need to stay readable by existing stores or come with a migration. The version 0.1 `save.json` is imported once (`LegacySave`) and left in place.
+- Debug builds started with `MATHRUSH_IN_MEMORY=1` use a throwaway store. Use it when trying the app so test rounds don't land in real progress.
 - The operation type is `MathOperation` to avoid clashing with Foundation's `Operation`.
 
 `MacApp/Platform/AnswerField.swift` is the only AppKit code. It keeps keyboard focus, swallows Return and Tab, maps Esc to quit, and clears itself synchronously on a correct answer so the next keystroke is never appended to the old one. Keep other views platform-agnostic.

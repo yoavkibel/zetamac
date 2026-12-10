@@ -49,12 +49,13 @@ public struct RoundEngine: Sendable {
         return true
     }
 
-    public func result(date: Date) -> RoundResult {
+    public func result(date: Date, level: Int? = nil) -> RoundResult {
         RoundResult(
             date: date,
             settings: settings,
             score: score,
-            fastestAnswer: fastestAnswer.map { $0 / .seconds(1) }
+            fastestAnswer: fastestAnswer.map { $0 / .seconds(1) },
+            level: level
         )
     }
 }

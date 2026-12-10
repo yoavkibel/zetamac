@@ -13,19 +13,23 @@ You get 120 seconds and one problem at a time. Type the answer and the next prob
 | Multiplication | (2–12) × (2–100) |
 | Division | multiplication in reverse, so the answer is always whole |
 
-You can turn operations off and change the ranges in Settings. Personal bests are kept separately for each combination.
+## Levels
+
+There are 30 levels, each one round with a score to reach: 15 for level 1 and 2 more for every level after. Reaching it unlocks the next. Scoring 5 or 10 over the target earns a second or third star.
+
+Levels always use the rules above. Practice, in the menu, lets you turn operations off and change the ranges. It earns XP and keeps your daily streak going. XP is the total number of problems you've ever solved.
 
 | Key | Action |
 | --- | --- |
-| Return | Start from the home screen |
+| Return | Start the current level |
 | Esc | Quit a round without saving it |
-| Command-Return | Play again from the results screen |
+| Command-Return | Next level or retry from the results screen |
 
 The app works offline. It has no accounts or analytics, and scores stay on your Mac.
 
 ## Status
 
-The game is playable with a plain interface. The candy-style visual layer isn't built yet.
+Levels, XP and streaks work with a plain interface. The candy-style visual layer isn't built yet. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Build and run
 
@@ -46,5 +50,5 @@ swift test --package-path GameCore
 
 ## Layout
 
-- `GameCore/` is a Swift package with problem generation, the round timer, scoring and saving. It imports no UI framework, so an iOS app can reuse it.
+- `GameCore/` is a Swift package with problem generation, the round timer, scoring, levels and saving. It imports no UI framework, so an iOS app can reuse it.
 - `MacApp/` holds the SwiftUI views.

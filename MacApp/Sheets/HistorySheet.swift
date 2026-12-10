@@ -1,7 +1,7 @@
 import GameCore
 import SwiftUI
 
-struct HistoryView: View {
+struct HistorySheet: View {
     let model: GameModel
 
     var body: some View {
@@ -14,23 +14,36 @@ struct HistoryView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(result.date, format: .dateTime.day().month().year().hour().minute())
-                            Text(MathOperation.allCases
-                                .filter(result.settings.enabled.contains)
-                                .map(\.symbol)
-                                .joined(separator: " "))
+                            Text(kind(of: result))
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        StarRow(count: result.stars)
+                        if let level = level(of: result) {
+                            StarRow(count: level.stars(for: result.score))
+                        }
                         Text("\(result.score)")
                             .font(.title2.monospacedDigit())
                             .frame(width: 60, alignment: .trailing)
                     }
                 }
             }
-            Button("Back") { model.screen = .home }
+            Button("Done") { model.sheet = nil }
                 .keyboardShortcut(.cancelAction)
         }
         .padding()
+        .frame(width: 440, height: 480)
+    }
+
+    private func level(of result: RoundResult) -> Level? {
+        result.level.flatMap(model.progress.table.level)
+    }
+
+    private func kind(of result: RoundResult) -> String {
+        if let level = result.level { return "Level \(level)" }
+        let symbols = MathOperation.allCases
+            .filter(result.settings.enabled.contains)
+            .map(\.symbol)
+            .joined(separator: " ")
+        return "Practice \(symbols)"
     }
 }

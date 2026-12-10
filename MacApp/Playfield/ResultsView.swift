@@ -8,10 +8,12 @@ struct ResultsView: View {
         VStack(spacing: 16) {
             if let summary = model.summary {
                 let result = summary.result
-                Text("Time's up").font(.title)
-                StarRow(count: result.stars).font(.largeTitle)
+                Text(title(summary)).font(.title.weight(.semibold))
+                if summary.level != nil {
+                    StarRow(count: summary.stars).font(.largeTitle)
+                }
                 Text("\(result.score)")
-                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .font(.system(size: 80, weight: .bold, design: .rounded))
                 Text(summary.isNewBest ? "New personal best!" : "Personal best: \(summary.personalBest)")
                     .foregroundStyle(.secondary)
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
@@ -28,19 +30,29 @@ struct ResultsView: View {
                         }
                     }
                 }
+                HStack {
+                    Button("Done") { model.showHome() }
+                        .keyboardShortcut(.cancelAction)
+                    // Command-Return, so keys still being typed as time runs out can't restart.
+                    Button("\(again(summary)) (⌘↩)") { model.playAgain() }
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .buttonStyle(.borderedProminent)
+                }
+                .controlSize(.large)
             }
-            HStack {
-                Button("Home") { model.screen = .home }
-                    .keyboardShortcut(.cancelAction)
-                // Command-Return, so keys still being typed as time runs out can't restart.
-                Button("Play again (⌘↩)") { model.start() }
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .buttonStyle(.borderedProminent)
-            }
-            .controlSize(.large)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func title(_ summary: GameModel.Summary) -> String {
+        guard let level = summary.level else { return "Time's up" }
+        return summary.stars > 0 ? "Level \(level.number) cleared" : "Target was \(level.target)"
+    }
+
+    private func again(_ summary: GameModel.Summary) -> String {
+        if summary.level == nil { return "Play again" }
+        return summary.completedNewLevel ? "Next level" : "Retry"
     }
 }
 

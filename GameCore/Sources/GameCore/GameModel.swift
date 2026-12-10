@@ -6,22 +6,39 @@ import Observation
 @Observable
 public final class GameModel {
     public enum Screen: Sendable {
-        case home, playing, results, settings, history
+        case home, playing, results
+    }
+
+    public enum Sheet: String, Identifiable, Sendable {
+        case practice, history
+        public var id: String { rawValue }
     }
 
     public struct Summary: Equatable, Sendable {
         public let result: RoundResult
         /// Best score under the same rules before this round.
         public let previousBest: Int?
+        /// `nil` for practice.
+        public let level: Level?
+        /// True when this round cleared a level for the first time.
+        public let completedNewLevel: Bool
 
+        public var stars: Int { level?.stars(for: result.score) ?? 0 }
         public var personalBest: Int { max(result.score, previousBest ?? 0) }
         public var isNewBest: Bool { result.score > (previousBest ?? 0) }
     }
 
     public var screen: Screen = .home
+    public var sheet: Sheet?
+    /// Practice rules. Level rounds always use `GameSettings.standard`.
     public private(set) var settings: GameSettings
     public private(set) var history: [RoundResult]
+    public private(set) var progress: Progress
+    public private(set) var dailyStreak = 0
+    public private(set) var playedToday = false
     public private(set) var round: RoundEngine?
+    /// The level being played. `nil` for practice or when no round is running.
+    public private(set) var roundLevel: Level?
     public private(set) var secondsLeft = 0
     public private(set) var summary: Summary?
     /// Set when loading or saving failed.
@@ -29,14 +46,25 @@ public final class GameModel {
 
     private let store: any GameStore
     private let now: () -> Duration
+    private let date: () -> Date
+    private let calendar: Calendar
     private let makeSeed: () -> UInt64
+    /// Why nothing can be saved this launch. It stays on screen.
+    private let permanentError: String?
 
     public init(
         store: any GameStore,
+        table: LevelTable = .standard,
         now: (() -> Duration)? = nil,
-        makeSeed: @escaping () -> UInt64 = { .random(in: .min ... .max) }
+        date: @escaping () -> Date = { Date() },
+        calendar: Calendar = .current,
+        makeSeed: @escaping () -> UInt64 = { .random(in: .min ... .max) },
+        permanentError: String? = nil
     ) {
         self.store = store
+        self.permanentError = permanentError
+        self.date = date
+        self.calendar = calendar
         self.makeSeed = makeSeed
         if let now {
             self.now = now
@@ -45,24 +73,59 @@ public final class GameModel {
             self.now = { origin.duration(to: .now) }
         }
         var data = SaveData()
+        var error = permanentError
         do {
             data = try store.load()
-        } catch {
-            storageError = "Could not read saved data: \(error.localizedDescription)"
+        } catch let failure {
+            error = "Could not read saved data: \(failure.localizedDescription)"
         }
+        self.storageError = error
         settings = data.settings.isValid ? data.settings : .standard
         history = data.history
+        progress = Progress(history: data.history, table: table)
+        refreshStreak()
     }
 
-    public var personalBest: Int? {
-        Scoring.personalBest(for: settings, in: history)
+    public var advice: MascotAdvice {
+        MascotAdvice.make(progress: progress, summary: summary)
     }
 
-    public func start() {
+    /// Starts the first level not yet completed.
+    public func playCurrentLevel() {
+        start(level: progress.currentLevel)
+    }
+
+    /// Does nothing for a locked level or while a round is running.
+    public func play(level number: Int) {
+        guard let level = progress.table.level(number), progress.isUnlocked(level) else { return }
+        start(level: level)
+    }
+
+    public func startPractice() {
+        start(level: nil)
+    }
+
+    /// Another round of the same kind. After a first clear it moves on to the next level.
+    public func playAgain() {
+        guard let summary else { return playCurrentLevel() }
+        if summary.level == nil {
+            startPractice()
+        } else if summary.completedNewLevel {
+            playCurrentLevel()
+        } else if let level = summary.level {
+            start(level: level)
+        }
+    }
+
+    private func start(level: Level?) {
+        guard round == nil else { return }
         let time = now()
-        round = RoundEngine(settings: settings, seed: makeSeed(), startTime: time)
-        secondsLeft = settings.duration
+        let rules = level == nil ? settings : .standard
+        round = RoundEngine(settings: rules, seed: makeSeed(), startTime: time)
+        roundLevel = level
+        secondsLeft = rules.duration
         summary = nil
+        sheet = nil
         screen = .playing
     }
 
@@ -89,31 +152,53 @@ public final class GameModel {
     /// Leaves the round without recording it.
     public func quit() {
         round = nil
+        roundLevel = nil
+        screen = .home
+    }
+
+    public func showHome() {
+        guard round == nil else { return }
+        summary = nil
         screen = .home
     }
 
     public func update(settings newSettings: GameSettings) {
         guard newSettings.isValid else { return }
         settings = newSettings
-        persist()
+        persist { try store.save(newSettings) }
+    }
+
+    /// Call when the app becomes active, since the day may have changed.
+    public func refreshStreak() {
+        let today = date()
+        dailyStreak = DailyStreak.length(dates: history.map(\.date), now: today, calendar: calendar)
+        playedToday = history.contains { calendar.isDate($0.date, inSameDayAs: today) }
     }
 
     private func finish(_ engine: RoundEngine) {
-        let result = engine.result(date: Date())
+        let level = roundLevel
+        let result = engine.result(date: date(), level: level?.number)
+        let wasCompleted = level.map(progress.isCompleted) ?? true
+        let previousBest = Scoring.personalBest(for: result.settings, in: history)
+        history.append(result)
+        progress = Progress(history: history, table: progress.table)
         summary = Summary(
             result: result,
-            previousBest: Scoring.personalBest(for: result.settings, in: history))
-        history.append(result)
+            previousBest: previousBest,
+            level: level,
+            completedNewLevel: !wasCompleted && level.map(progress.isCompleted) == true)
         round = nil
+        roundLevel = nil
         secondsLeft = 0
         screen = .results
-        persist()
+        refreshStreak()
+        persist { try store.add(result) }
     }
 
-    private func persist() {
+    private func persist(_ write: () throws -> Void) {
         do {
-            try store.save(SaveData(settings: settings, history: history))
-            storageError = nil
+            try write()
+            storageError = permanentError
         } catch {
             storageError = "Could not save: \(error.localizedDescription)"
         }
