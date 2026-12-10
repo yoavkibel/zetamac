@@ -15,7 +15,9 @@ You get 120 seconds and one problem at a time. Type the answer and the next prob
 
 ## Pages
 
-The sidebar switches between three pages. Home shows your XP, streak, best score and recent rounds. Levels is the game and its map. Training has one-click drills (mixed, each operation, times tables) and a custom drill, at 30, 60 or 120 seconds.
+The sidebar switches between two pages. Career has your character, the chart of levels, your XP, streak, best score and history. Training has one-click drills (mixed, each operation, times tables) and a custom drill, at 30, 60 or 120 seconds.
+
+You start as a freshman and get promoted every five levels: math club kid, summer intern, analyst, quant, and finally hedge fund manager. Marty, a senior PM, comments on your scores and isn't kind about it. The app follows your Mac's light or dark appearance.
 
 ## Levels
 
@@ -25,8 +27,8 @@ Levels always use the rules above. Training rounds earn XP and keep your daily s
 
 | Key | Action |
 | --- | --- |
-| Return | Start the current level, from Home or Levels |
-| Command-1, 2, 3 | Home, Levels, Training |
+| Return | Start the current level, from Career |
+| Command-1, 2 | Career, Training |
 | Esc | Quit a round without saving it |
 | Command-Return | Next level, retry or play again from the results screen |
 
@@ -34,7 +36,7 @@ The app works offline. It has no accounts or analytics, and scores stay on your 
 
 ## Status
 
-The level map, XP, streaks and the candy-style interface are in place. The app has no icon yet, and there's no iOS target.
+The level chart, ranks, XP, streaks and both themes are in place. Choosing items and customizing your character are planned. The app has no icon yet, and there's no iOS target.
 
 ## Build and run
 
@@ -56,5 +58,5 @@ swift test --package-path GameCore
 ## Layout
 
 - `GameCore/` is a Swift package with problem generation, the round timer, scoring, levels and saving. It imports no UI framework, so an iOS app can reuse it.
-- `DesignSystem/` is a Swift package with the SwiftUI components, the level map and the art, mirroring the [Figma file](https://www.figma.com/design/DwYi4tvgiqibsufIQy1zOQ/ZetaMac-Elements).
-- `MacApp/` composes the two panels.
+- `DesignSystem/` is a Swift package with the SwiftUI components, the level chart and the art, mirroring the [Figma file](https://www.figma.com/design/DwYi4tvgiqibsufIQy1zOQ/ZetaMac-Elements).
+- `MacApp/` composes the pages.

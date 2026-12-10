@@ -24,7 +24,7 @@ Tests use Swift Testing and all live in the `GameCore` package; the app target h
 
 ## Architecture
 
-Three parts: the `GameCore` Swift package (rules, state, persistence), the `DesignSystem` Swift package (SwiftUI components, level map, art) and the `MacApp` folder, which composes them.
+Three parts: the `GameCore` Swift package (rules, state, persistence), the `DesignSystem` Swift package (SwiftUI components, level chart, art) and the `MacApp` folder, which composes them.
 
 - `GameCore` uses Foundation, Observation and SwiftData only, never AppKit, UIKit or SwiftUI.
 - `DesignSystem` does not import `GameCore`. Components take plain values, and `MacApp` maps model state to them, so an iOS app can reuse both packages.
@@ -33,9 +33,10 @@ Three parts: the `GameCore` Swift package (rules, state, persistence), the `Desi
 - `ProblemGenerator` is deterministic for a given seed. It picks from operations in `allCases` order because `Set` order changes between launches.
 - Subtraction is generated as addition reversed and division as multiplication reversed, so they share those ranges in `GameSettings`.
 - Personal best compares rounds with `GameSettings.hasSameRules(as:)`, which ignores ranges that no enabled operation uses.
-- Only rounds and practice settings are stored. XP, stars, the current level and the daily streak are computed from the rounds (`LevelProgress`, `DailyStreak`), so don't add stored counters.
+- Only rounds and practice settings are stored. XP, stars, the current level, the career rank and the daily streak are computed from the rounds (`LevelProgress`, `Rank`, `DailyStreak`), so don't add stored counters.
 - Level rounds always use `GameSettings.standard` (120 s). `GameModel.settings` is the custom training drill, and its `duration` is the chosen length for every drill. The level config is `LevelTable`; the preset drills are `Drill.all`.
 - Rounds are identified by their settings, not by a stored drill name (`Drill.title(for:)`).
+- Levels are played on the Home page (`.home`), drills on `.training`. `summary` outlives the results screen so the chart can celebrate a cleared level; changing page clears it.
 - The sidebar is disabled while a round runs, and `GameModel.show(_:)` refuses to switch pages then.
 - Saves are a SwiftData store under `~/Library/Containers/com.yoavkibel.mathrush/`. Model changes need to stay readable by existing stores or come with a migration. The version 0.1 `save.json` is imported once (`LegacySave`) and left in place.
 - Debug builds started with `MATHRUSH_IN_MEMORY=1` use a throwaway store. Use it when trying the app so test rounds don't land in real progress.
@@ -52,7 +53,8 @@ The Xcode project is maintained by hand (no generator). `MacApp/` is a synchroni
 - No third-party dependencies.
 - macOS 14+ deployment target, built with Xcode 26 in Swift 6 language mode.
 - Animations must never block typing, and focus stays in the answer field for the whole round.
-- The look is candy-styled with original art. Do not copy assets or characters from Chess.com, Candy Crush or other games.
-- Figma is the source of the visuals: https://www.figma.com/design/DwYi4tvgiqibsufIQy1zOQ/ZetaMac-Elements. `Theme` mirrors its variables by name. Art in `DesignSystem/.../Assets.xcassets` is PDF exported from the components there (`TileArt`, `Mascot`, `Landmark`, `StreakFlame`, `PlayerToken`), so change it in Figma and re-export. In Figma, set transparency on the layer, not the paint: variable-bound paints lose their opacity.
-- Nothing on the progression panel animates during a round.
+- The theme is finance satire for quant-minded students: a character climbs from freshman to hedge fund manager (`Rank`), and Marty, a senior PM (`MentorAdvice`), is very mean about scores. Aim the insults at performance, never at who the player is. All art is original: no likenesses of real people, no real brand logos, nothing copied from other games.
+- Light mode is "old money", dark mode is a trading terminal, following the system setting. Colors are asset catalog color sets, so check both.
+- Figma is the source of the visuals: https://www.figma.com/design/DwYi4tvgiqibsufIQy1zOQ/ZetaMac-Elements. `Theme` mirrors the variables of its "Finance" collection by name. Art in `DesignSystem/.../Assets.xcassets` is PDF exported from the components on the "Finance restyle" page (`Rank/*`, `Scenery/*`, `Mentor/Marty`), so change it in Figma and re-export. Characters and scenery share a 240×372 canvas. In Figma, set transparency on the layer, not the paint: variable-bound paints lose their opacity.
+- Nothing on the side panel (`YouPanel`) animates during a round.
 - Passing a method reference as a `Binding` setter (`set: model.method`) crashes the Swift 6.3 compiler. Wrap it in a closure.
