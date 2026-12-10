@@ -9,7 +9,7 @@ struct TrainingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack {
-                    Text("Training").font(Theme.Fonts.rounded(34, .heavy)).foregroundStyle(Theme.ink)
+                    Text("Training").font(Theme.Fonts.serif(32)).foregroundStyle(Theme.ink)
                     Spacer()
                     Picker("Round length", selection: Binding(
                         get: { model.settings.duration }, set: { model.setTrainingDuration($0) })
@@ -46,7 +46,7 @@ struct TrainingView: View {
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
         }
-        .background(Theme.cream)
+        .background(Theme.background)
     }
 
     private func best(_ settings: GameSettings) -> Int? {

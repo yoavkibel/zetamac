@@ -5,8 +5,8 @@ public struct ProgressBar: View {
     let tint: Color
     let fullTint: Color
 
-    /// `value` runs from 0 to 1. The defaults match the Figma variants: sun while partial, mint when full.
-    public init(value: Double, tint: Color = Theme.sun, fullTint: Color = Theme.mint) {
+    /// `value` runs from 0 to 1. The defaults match the Figma variants: gold while partial, accent when full.
+    public init(value: Double, tint: Color = Theme.gold, fullTint: Color = Theme.accent) {
         self.value = min(1, max(0, value))
         self.tint = tint
         self.fullTint = fullTint
@@ -18,8 +18,8 @@ public struct ProgressBar: View {
                 .fill(value >= 1 ? fullTint : tint)
                 .frame(width: geometry.size.width * value)
         }
-        .frame(height: 14)
-        .background(Capsule().fill(Theme.locked.opacity(0.6)))
+        .frame(height: 10)
+        .background(Capsule().fill(Theme.locked.opacity(0.5)))
         .accessibilityElement()
         .accessibilityValue("\(Int(value * 100)) percent")
     }

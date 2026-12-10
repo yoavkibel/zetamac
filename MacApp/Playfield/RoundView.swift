@@ -15,14 +15,14 @@ struct RoundView: View {
             HStack {
                 Text(title)
                 Spacer()
-                Text("\(model.secondsLeft)s").monospacedDigit()
+                Text("\(model.secondsLeft)s").font(Theme.Fonts.number(20))
             }
             .font(Theme.Fonts.button)
 
             ProgressBar(
                 value: Double(model.secondsLeft) / Double(model.round?.settings.duration ?? 1),
-                tint: model.secondsLeft <= 10 ? Theme.bubblegum : Theme.grape,
-                fullTint: Theme.grape)
+                tint: model.secondsLeft <= 10 ? Theme.loss : Theme.accent,
+                fullTint: Theme.accent)
                 .accessibilityLabel("Time left")
 
             HStack(spacing: 32) {
@@ -30,13 +30,12 @@ struct RoundView: View {
                 Text("Combo \(model.round?.combo ?? 0)")
                     .foregroundStyle(Theme.inkSoft)
             }
-            .font(Theme.Fonts.title.monospacedDigit())
+            .font(Theme.Fonts.number(22))
 
             Spacer()
 
             Text(model.round?.problem.text ?? "")
-                .font(Theme.Fonts.rounded(76, .heavy))
-                .monospacedDigit()
+                .font(Theme.Fonts.number(72))
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
 
@@ -44,7 +43,7 @@ struct RoundView: View {
                 .frame(width: 240, height: 52)
                 .overlay {
                     RoundedRectangle(cornerRadius: Theme.Radius.small)
-                        .stroke(Theme.grape, lineWidth: 3)
+                        .stroke(Theme.accent, lineWidth: 3)
                         .allowsHitTesting(false)
                 }
 

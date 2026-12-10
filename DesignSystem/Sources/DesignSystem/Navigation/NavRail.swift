@@ -12,7 +12,7 @@ public struct NavItem: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The icon sidebar. Command-1, 2, 3 pick an item.
+/// The icon sidebar. Command-1, 2 pick an item.
 public struct NavRail: View {
     let items: [NavItem]
     let selection: Int
@@ -36,11 +36,11 @@ public struct NavRail: View {
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: item.symbol).font(.system(size: 22, weight: .bold))
-                        Text(item.title).font(Theme.Fonts.rounded(12, .heavy))
+                        Text(item.title).font(.system(size: 12, weight: .semibold))
                     }
-                    .foregroundStyle(isSelected ? Theme.ink : Theme.white)
+                    .foregroundStyle(isSelected ? Theme.onAccent : Theme.inkSoft)
                     .frame(width: 76, height: 60)
-                    .background(isSelected ? Theme.sun : .clear, in: .rect(cornerRadius: Theme.Radius.medium))
+                    .background(isSelected ? Theme.accent : .clear, in: .rect(cornerRadius: Theme.Radius.medium))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -51,7 +51,8 @@ public struct NavRail: View {
         }
         .padding(.top, 14)
         .frame(width: Self.width)
-        .background(Theme.grapeDark)
+        .background(Theme.surface)
+        .overlay(alignment: .trailing) { Theme.border.frame(width: 1) }
         .opacity(isEnabled ? 1 : 0.55)
     }
 }

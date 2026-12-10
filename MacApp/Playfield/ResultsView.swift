@@ -9,13 +9,17 @@ struct ResultsView: View {
         VStack(spacing: 16) {
             if let summary = model.summary {
                 let result = summary.result
+                if summary.level != nil {
+                    MentorBubble(advice: model.advice)
+                        .frame(maxWidth: 480)
+                }
                 Text(title(summary)).font(Theme.Fonts.title)
                 if summary.level != nil {
                     StarRow(count: summary.stars).font(.largeTitle)
                 }
                 Text("\(result.score)")
-                    .font(Theme.Fonts.rounded(88, .heavy))
-                    .foregroundStyle(Theme.grape)
+                    .font(Theme.Fonts.number(80))
+                    .foregroundStyle(Theme.accent)
                 Text(summary.isNewBest ? "New personal best!" : "Personal best: \(summary.personalBest)")
                     .foregroundStyle(Theme.inkSoft)
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
@@ -35,11 +39,11 @@ struct ResultsView: View {
                 HStack(spacing: 12) {
                     Button("Done") { model.showReady() }
                         .keyboardShortcut(.cancelAction)
-                        .controlSize(.large)
+                        .buttonStyle(EdgeButtonStyle.secondary)
                     // Command-Return, so keys still being typed as time runs out can't restart.
                     Button("\(again(summary)) (⌘↩)") { model.playAgain() }
                         .keyboardShortcut(.return, modifiers: .command)
-                        .buttonStyle(CandyButtonStyle.primary)
+                        .buttonStyle(EdgeButtonStyle.primary)
                         .frame(width: 260)
                 }
             }
@@ -68,7 +72,7 @@ struct StarRow: View {
         HStack(spacing: 4) {
             ForEach(0..<3, id: \.self) { index in
                 Image(systemName: index < count ? "star.fill" : "star")
-                    .foregroundStyle(Theme.sun)
+                    .foregroundStyle(Theme.gold)
             }
         }
         .accessibilityElement()

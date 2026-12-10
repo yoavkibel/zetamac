@@ -88,12 +88,24 @@ import Testing
         let model = makeModel(try SwiftDataGameStore(url: nil), Clock())
         #expect(model.page == .home)
         model.playCurrentLevel()
-        #expect(model.page == .levels)
-        model.show(.home)
-        #expect(model.page == .levels && model.screen == .playing)
+        #expect(model.page == .home)
+        model.show(.training)
+        #expect(model.page == .home && model.screen == .playing)
         model.quit()
         model.show(.training)
         #expect(model.page == .training && model.screen == .ready)
+    }
+
+    @Test func leavingResultsKeepsTheSummaryUntilThePageChanges() throws {
+        let clock = Clock()
+        let model = makeModel(try SwiftDataGameStore(url: nil), clock)
+        model.playCurrentLevel()
+        try finishRound(model, clock, solving: 15)
+
+        model.showReady()
+        #expect(model.screen == .ready && model.summary?.completedNewLevel == true)
+        model.show(.home)
+        #expect(model.summary == nil)
     }
 
     @Test func quittingRecordsNothing() throws {
