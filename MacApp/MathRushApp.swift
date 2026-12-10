@@ -9,9 +9,9 @@ struct MathRushApp: App {
         // A single window, so two windows can't drive the same round.
         Window("MathRush", id: "main") {
             RootView(model: model)
-                .frame(minWidth: 900, minHeight: 600)
+                .frame(minWidth: 1000, minHeight: 640)
         }
-        .defaultSize(width: 1100, height: 740)
+        .defaultSize(width: 1180, height: 760)
     }
 
     private static func makeModel() -> GameModel {

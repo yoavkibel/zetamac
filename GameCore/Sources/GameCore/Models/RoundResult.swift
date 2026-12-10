@@ -7,7 +7,7 @@ public struct RoundResult: Codable, Identifiable, Equatable, Sendable {
     public let score: Int
     /// Seconds. `nil` when nothing was solved.
     public let fastestAnswer: TimeInterval?
-    /// `nil` for a practice round.
+    /// `nil` for a training round.
     public let level: Int?
 
     public init(

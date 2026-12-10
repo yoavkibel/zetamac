@@ -13,17 +13,22 @@ You get 120 seconds and one problem at a time. Type the answer and the next prob
 | Multiplication | (2–12) × (2–100) |
 | Division | multiplication in reverse, so the answer is always whole |
 
+## Pages
+
+The sidebar switches between three pages. Home shows your XP, streak, best score and recent rounds. Levels is the game and its map. Training has one-click drills (mixed, each operation, times tables) and a custom drill, at 30, 60 or 120 seconds.
+
 ## Levels
 
 There are 30 levels, each one round with a score to reach: 15 for level 1 and 2 more for every level after. Reaching it unlocks the next. Scoring 5 or 10 over the target earns a second or third star.
 
-Levels always use the rules above. Practice, in the menu, lets you turn operations off and change the ranges. It earns XP and keeps your daily streak going. XP is the total number of problems you've ever solved.
+Levels always use the rules above. Training rounds earn XP and keep your daily streak going, but don't clear levels. XP is the total number of problems you've ever solved.
 
 | Key | Action |
 | --- | --- |
-| Return | Start the current level |
+| Return | Start the current level, from Home or Levels |
+| Command-1, 2, 3 | Home, Levels, Training |
 | Esc | Quit a round without saving it |
-| Command-Return | Next level or retry from the results screen |
+| Command-Return | Next level, retry or play again from the results screen |
 
 The app works offline. It has no accounts or analytics, and scores stay on your Mac.
 

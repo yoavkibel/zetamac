@@ -5,12 +5,18 @@ import Observation
 @MainActor
 @Observable
 public final class GameModel {
+    /// The sidebar destinations.
+    public enum Page: CaseIterable, Sendable {
+        case home, levels, training
+    }
+
+    /// Where the current page is in a round. Home never leaves `ready`.
     public enum Screen: Sendable {
-        case home, playing, results
+        case ready, playing, results
     }
 
     public enum Sheet: String, Identifiable, Sendable {
-        case practice, history
+        case customDrill, history
         public var id: String { rawValue }
     }
 
@@ -18,7 +24,7 @@ public final class GameModel {
         public let result: RoundResult
         /// Best score under the same rules before this round.
         public let previousBest: Int?
-        /// `nil` for practice.
+        /// `nil` for training.
         public let level: Level?
         /// True when this round cleared a level for the first time.
         public let completedNewLevel: Bool
@@ -28,16 +34,18 @@ public final class GameModel {
         public var isNewBest: Bool { result.score > (previousBest ?? 0) }
     }
 
-    public var screen: Screen = .home
+    public private(set) var page: Page = .home
+    public private(set) var screen: Screen = .ready
     public var sheet: Sheet?
-    /// Practice rules. Level rounds always use `GameSettings.standard`.
+    /// The custom drill, and in `duration` the chosen training length.
+    /// Level rounds always use `GameSettings.standard`.
     public private(set) var settings: GameSettings
     public private(set) var history: [RoundResult]
     public private(set) var progress: LevelProgress
     public private(set) var dailyStreak = 0
     public private(set) var playedToday = false
     public private(set) var round: RoundEngine?
-    /// The level being played. `nil` for practice or when no round is running.
+    /// The level being played. `nil` for training or when no round is running.
     public private(set) var roundLevel: Level?
     public private(set) var secondsLeft = 0
     public private(set) var summary: Summary?
@@ -101,15 +109,34 @@ public final class GameModel {
         start(level: level)
     }
 
-    public func startPractice() {
-        start(level: nil)
+    /// Does nothing for invalid rules or while a round is running.
+    public func startTraining(_ rules: GameSettings) {
+        guard rules.isValid else { return }
+        start(level: nil, rules: rules)
+    }
+
+    public func start(_ drill: Drill) {
+        startTraining(drill.settings(duration: settings.duration))
+    }
+
+    public func setTrainingDuration(_ seconds: Int) {
+        var changed = settings
+        changed.duration = seconds
+        update(settings: changed)
+    }
+
+    /// Switches page. A round in progress has to finish or be quit first.
+    public func show(_ page: Page) {
+        guard round == nil else { return }
+        self.page = page
+        showReady()
     }
 
     /// Another round of the same kind. After a first clear it moves on to the next level.
     public func playAgain() {
         guard let summary else { return playCurrentLevel() }
         if summary.level == nil {
-            startPractice()
+            startTraining(summary.result.settings)
         } else if summary.completedNewLevel {
             playCurrentLevel()
         } else if let level = summary.level {
@@ -117,10 +144,10 @@ public final class GameModel {
         }
     }
 
-    private func start(level: Level?) {
+    private func start(level: Level?, rules: GameSettings = .standard) {
         guard round == nil else { return }
+        page = level == nil ? .training : .levels
         let time = now()
-        let rules = level == nil ? settings : .standard
         round = RoundEngine(settings: rules, seed: makeSeed(), startTime: time)
         roundLevel = level
         secondsLeft = rules.duration
@@ -153,13 +180,14 @@ public final class GameModel {
     public func quit() {
         round = nil
         roundLevel = nil
-        screen = .home
+        screen = .ready
     }
 
-    public func showHome() {
+    /// Leaves the results of the last round.
+    public func showReady() {
         guard round == nil else { return }
         summary = nil
-        screen = .home
+        screen = .ready
     }
 
     public func update(settings newSettings: GameSettings) {

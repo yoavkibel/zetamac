@@ -5,10 +5,15 @@ import SwiftUI
 struct RoundView: View {
     let model: GameModel
 
+    private var title: String {
+        if let level = model.roundLevel { return "Level \(level.number) · target \(level.target)" }
+        return model.round.map { Drill.title(for: $0.settings) } ?? ""
+    }
+
     var body: some View {
         VStack(spacing: 24) {
             HStack {
-                Text(model.roundLevel.map { "Level \($0.number) · target \($0.target)" } ?? "Practice")
+                Text(title)
                 Spacer()
                 Text("\(model.secondsLeft)s").monospacedDigit()
             }

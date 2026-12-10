@@ -14,7 +14,7 @@ struct HistorySheet: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(result.date, format: .dateTime.day().month().year().hour().minute())
-                            Text(kind(of: result))
+                            Text(roundName(result))
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -38,12 +38,9 @@ struct HistorySheet: View {
         result.level.flatMap(model.progress.table.level)
     }
 
-    private func kind(of result: RoundResult) -> String {
-        if let level = result.level { return "Level \(level)" }
-        let symbols = MathOperation.allCases
-            .filter(result.settings.enabled.contains)
-            .map(\.symbol)
-            .joined(separator: " ")
-        return "Practice \(symbols)"
-    }
+}
+
+func roundName(_ result: RoundResult) -> String {
+    if let level = result.level { return "Level \(level)" }
+    return "\(Drill.title(for: result.settings)) · \(result.settings.duration) s"
 }

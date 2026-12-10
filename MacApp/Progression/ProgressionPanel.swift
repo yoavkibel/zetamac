@@ -30,7 +30,7 @@ struct ProgressionPanel: View {
                 LevelBadge(level: model.progress.currentLevel.number)
             }
             HStack(spacing: 6) {
-                Mascot(pose(advice.mood))
+                Mascot(Mascot.Pose(advice.mood))
                     .frame(width: 76, height: 76)
                 SpeechBubble(advice.message)
                 Spacer(minLength: 0)
@@ -56,7 +56,7 @@ struct ProgressionPanel: View {
             }
             HStack(spacing: 12) {
                 Menu {
-                    Button("Practice…") { model.sheet = .practice }
+                    Button("Training") { model.show(.training) }
                     Button("History") { model.sheet = .history }
                 } label: {
                     Image(systemName: "list.bullet")
@@ -70,7 +70,7 @@ struct ProgressionPanel: View {
                 Button("Play") { model.playCurrentLevel() }
                     .buttonStyle(CandyButtonStyle.primary)
                     // No Return shortcut after a round: keys still being typed must not restart.
-                    .keyboardShortcut(model.screen == .home ? .defaultAction : nil)
+                    .keyboardShortcut(model.screen == .ready ? .defaultAction : nil)
             }
             .disabled(isPlaying)
         }
@@ -96,9 +96,11 @@ struct ProgressionPanel: View {
         else { return nil }
         return MapCelebration(id: summary.result.id, level: level.number)
     }
+}
 
-    private func pose(_ mood: MascotAdvice.Mood) -> Mascot.Pose {
-        switch mood {
+extension Mascot.Pose {
+    init(_ mood: MascotAdvice.Mood) {
+        self = switch mood {
         case .idle: .idle
         case .happy: .happy
         case .encouraging: .encouraging

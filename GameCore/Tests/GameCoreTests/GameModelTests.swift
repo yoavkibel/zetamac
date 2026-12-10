@@ -55,7 +55,7 @@ import Testing
         #expect(model.roundLevel?.number == 1)
     }
 
-    @Test func levelsIgnorePracticeSettings() throws {
+    @Test func levelsIgnoreTrainingSettings() throws {
         let model = makeModel(try SwiftDataGameStore(url: nil), Clock())
         model.update(settings: GameSettings(enabled: [.add], addLeft: IntRange(1, 1)))
 
@@ -63,15 +63,43 @@ import Testing
         #expect(model.round?.settings == .standard)
         model.quit()
 
-        model.startPractice()
+        model.startTraining(model.settings)
         #expect(model.round?.settings == model.settings)
         #expect(model.roundLevel == nil)
+        #expect(model.page == .training)
+    }
+
+    @Test func drillsUseTheChosenLengthAndReplayTheSameRules() throws {
+        let clock = Clock()
+        let model = makeModel(try SwiftDataGameStore(url: nil), clock)
+        let tables = try #require(Drill.all.first { $0.title == "Times tables" })
+        model.setTrainingDuration(30)
+        model.start(tables)
+        #expect(model.secondsLeft == 30)
+        try finishRound(model, clock, solving: 3)
+
+        #expect(model.progress.xp == 3)
+        #expect(model.progress.currentLevel.number == 1)
+        model.playAgain()
+        #expect(model.round?.settings == tables.settings(duration: 30))
+    }
+
+    @Test func pagesCannotChangeDuringARound() throws {
+        let model = makeModel(try SwiftDataGameStore(url: nil), Clock())
+        #expect(model.page == .home)
+        model.playCurrentLevel()
+        #expect(model.page == .levels)
+        model.show(.home)
+        #expect(model.page == .levels && model.screen == .playing)
+        model.quit()
+        model.show(.training)
+        #expect(model.page == .training && model.screen == .ready)
     }
 
     @Test func quittingRecordsNothing() throws {
         let model = makeModel(try SwiftDataGameStore(url: nil), Clock())
         model.playCurrentLevel()
         model.quit()
-        #expect(model.history.isEmpty && model.screen == .home)
+        #expect(model.history.isEmpty && model.screen == .ready)
     }
 }

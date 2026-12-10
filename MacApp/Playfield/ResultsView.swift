@@ -33,7 +33,7 @@ struct ResultsView: View {
                     }
                 }
                 HStack(spacing: 12) {
-                    Button("Done") { model.showHome() }
+                    Button("Done") { model.showReady() }
                         .keyboardShortcut(.cancelAction)
                         .controlSize(.large)
                     // Command-Return, so keys still being typed as time runs out can't restart.

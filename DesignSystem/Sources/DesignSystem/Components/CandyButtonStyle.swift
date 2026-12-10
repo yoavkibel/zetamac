@@ -5,9 +5,14 @@ public struct CandyButtonStyle: ButtonStyle {
     let face: Color
     let edge: Color
     let expands: Bool
+    let padding: CGFloat
 
-    public static let primary = CandyButtonStyle(face: Theme.bubblegum, edge: Theme.bubblegumDark, expands: true)
-    public static let icon = CandyButtonStyle(face: Theme.grape, edge: Theme.grapeDark, expands: false)
+    public static let primary = CandyButtonStyle(
+        face: Theme.bubblegum, edge: Theme.bubblegumDark, expands: true, padding: 16)
+    public static let secondary = CandyButtonStyle(
+        face: Theme.grape, edge: Theme.grapeDark, expands: false, padding: 24)
+    public static let icon = CandyButtonStyle(
+        face: Theme.grape, edge: Theme.grapeDark, expands: false, padding: 0)
 
     public func makeBody(configuration: Configuration) -> some View {
         Face(style: self, configuration: configuration)
@@ -26,7 +31,7 @@ public struct CandyButtonStyle: ButtonStyle {
             configuration.label
                 .font(Theme.Fonts.button)
                 .foregroundStyle(isEnabled ? Theme.white : Theme.inkSoft)
-                .padding(.horizontal, style.expands ? 16 : 0)
+                .padding(.horizontal, style.padding)
                 .frame(maxWidth: style.expands ? .infinity : nil)
                 .frame(minWidth: 48, minHeight: 48)
                 .background {

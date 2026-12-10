@@ -1,7 +1,7 @@
 import GameCore
 import SwiftUI
 
-struct PracticeSheet: View {
+struct CustomDrillSheet: View {
     let model: GameModel
     @State private var draft: Draft
 
@@ -12,8 +12,8 @@ struct PracticeSheet: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Practice").font(.title)
-            Text("Levels always use the standard rules. Practice earns XP and keeps your streak.")
+            Text("Custom drill").font(.title)
+            Text("Rounds last \(model.settings.duration) seconds. Change that on the Training page.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Form {
@@ -49,9 +49,11 @@ struct PracticeSheet: View {
                     model.sheet = nil
                 }
                 .disabled(draft.settings == nil)
-                Button("Start practice") {
-                    save()
-                    model.startPractice()
+                Button("Start") {
+                    if let settings = draft.settings {
+                        save()
+                        model.startTraining(settings)
+                    }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(draft.settings == nil)
