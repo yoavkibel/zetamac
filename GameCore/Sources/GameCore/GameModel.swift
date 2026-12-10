@@ -33,7 +33,7 @@ public final class GameModel {
     /// Practice rules. Level rounds always use `GameSettings.standard`.
     public private(set) var settings: GameSettings
     public private(set) var history: [RoundResult]
-    public private(set) var progress: Progress
+    public private(set) var progress: LevelProgress
     public private(set) var dailyStreak = 0
     public private(set) var playedToday = false
     public private(set) var round: RoundEngine?
@@ -82,7 +82,7 @@ public final class GameModel {
         self.storageError = error
         settings = data.settings.isValid ? data.settings : .standard
         history = data.history
-        progress = Progress(history: data.history, table: table)
+        progress = LevelProgress(history: data.history, table: table)
         refreshStreak()
     }
 
@@ -181,7 +181,7 @@ public final class GameModel {
         let wasCompleted = level.map(progress.isCompleted) ?? true
         let previousBest = Scoring.personalBest(for: result.settings, in: history)
         history.append(result)
-        progress = Progress(history: history, table: progress.table)
+        progress = LevelProgress(history: history, table: progress.table)
         summary = Summary(
             result: result,
             previousBest: previousBest,

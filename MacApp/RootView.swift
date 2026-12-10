@@ -14,6 +14,8 @@ struct RootView: View {
                     .frame(width: geometry.size.width * 0.4)
             }
         }
+        // The candy palette is a light design.
+        .preferredColorScheme(.light)
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
             case .practice: PracticeSheet(model: model)

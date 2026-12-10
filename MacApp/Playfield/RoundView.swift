@@ -1,3 +1,4 @@
+import DesignSystem
 import GameCore
 import SwiftUI
 
@@ -11,35 +12,43 @@ struct RoundView: View {
                 Spacer()
                 Text("\(model.secondsLeft)s").monospacedDigit()
             }
-            .font(.title3.weight(.semibold))
+            .font(Theme.Fonts.button)
 
-            ProgressView(value: Double(model.secondsLeft),
-                         total: Double(model.round?.settings.duration ?? 1))
+            ProgressBar(
+                value: Double(model.secondsLeft) / Double(model.round?.settings.duration ?? 1),
+                tint: model.secondsLeft <= 10 ? Theme.bubblegum : Theme.grape,
+                fullTint: Theme.grape)
                 .accessibilityLabel("Time left")
 
             HStack(spacing: 32) {
                 Text("Score \(model.round?.score ?? 0)")
                 Text("Combo \(model.round?.combo ?? 0)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSoft)
             }
-            .font(.title.monospacedDigit())
+            .font(Theme.Fonts.title.monospacedDigit())
 
             Spacer()
 
             Text(model.round?.problem.text ?? "")
-                .font(.system(size: 72, weight: .bold, design: .rounded))
+                .font(Theme.Fonts.rounded(76, .heavy))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
 
             AnswerField(onChange: model.submit, onCancel: model.quit)
                 .frame(width: 240, height: 52)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Radius.small)
+                        .stroke(Theme.grape, lineWidth: 3)
+                        .allowsHitTesting(false)
+                }
 
             Spacer()
 
-            Text("Esc to quit").font(.footnote).foregroundStyle(.secondary)
+            Text("Esc to quit").font(Theme.Fonts.body).foregroundStyle(Theme.inkSoft)
         }
         .padding(28)
+        .foregroundStyle(Theme.ink)
         .task {
             while !Task.isCancelled {
                 model.tick()

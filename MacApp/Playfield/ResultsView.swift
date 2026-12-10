@@ -1,3 +1,4 @@
+import DesignSystem
 import GameCore
 import SwiftUI
 
@@ -8,14 +9,15 @@ struct ResultsView: View {
         VStack(spacing: 16) {
             if let summary = model.summary {
                 let result = summary.result
-                Text(title(summary)).font(.title.weight(.semibold))
+                Text(title(summary)).font(Theme.Fonts.title)
                 if summary.level != nil {
                     StarRow(count: summary.stars).font(.largeTitle)
                 }
                 Text("\(result.score)")
-                    .font(.system(size: 80, weight: .bold, design: .rounded))
+                    .font(Theme.Fonts.rounded(88, .heavy))
+                    .foregroundStyle(Theme.grape)
                 Text(summary.isNewBest ? "New personal best!" : "Personal best: \(summary.personalBest)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSoft)
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
                     GridRow {
                         Text("Problems per minute")
@@ -30,18 +32,21 @@ struct ResultsView: View {
                         }
                     }
                 }
-                HStack {
+                HStack(spacing: 12) {
                     Button("Done") { model.showHome() }
                         .keyboardShortcut(.cancelAction)
+                        .controlSize(.large)
                     // Command-Return, so keys still being typed as time runs out can't restart.
                     Button("\(again(summary)) (⌘↩)") { model.playAgain() }
                         .keyboardShortcut(.return, modifiers: .command)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(CandyButtonStyle.primary)
+                        .frame(width: 260)
                 }
-                .controlSize(.large)
             }
         }
         .padding()
+        .font(Theme.Fonts.body)
+        .foregroundStyle(Theme.ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -63,7 +68,7 @@ struct StarRow: View {
         HStack(spacing: 4) {
             ForEach(0..<3, id: \.self) { index in
                 Image(systemName: index < count ? "star.fill" : "star")
-                    .foregroundStyle(.yellow)
+                    .foregroundStyle(Theme.sun)
             }
         }
         .accessibilityElement()

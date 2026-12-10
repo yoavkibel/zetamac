@@ -34,12 +34,12 @@ private var utc: Calendar {
         let table = LevelTable.standard
         let two = try #require(table.level(2))
 
-        let short = Progress(history: [result(14, level: 1)])
+        let short = LevelProgress(history: [result(14, level: 1)])
         #expect(short.currentLevel.number == 1)
         #expect(!short.isUnlocked(two))
         #expect(short.currentLevelFraction == 14.0 / 15.0)
 
-        let cleared = Progress(history: [result(14, level: 1), result(15, level: 1)])
+        let cleared = LevelProgress(history: [result(14, level: 1), result(15, level: 1)])
         #expect(cleared.currentLevel.number == 2)
         #expect(cleared.isUnlocked(two))
         #expect(cleared.stars(on: table.levels[0]) == 1)
@@ -47,13 +47,13 @@ private var utc: Calendar {
     }
 
     @Test func practiceEarnsXPButClearsNothing() {
-        let progress = Progress(history: [result(90)])
+        let progress = LevelProgress(history: [result(90)])
         #expect(progress.xp == 90)
         #expect(progress.currentLevel.number == 1)
     }
 
     @Test func finishingEveryLevelCompletesTheMap() {
-        let progress = Progress(history: (1...30).map { result(100, level: $0) })
+        let progress = LevelProgress(history: (1...30).map { result(100, level: $0) })
         #expect(progress.isMapComplete)
         #expect(progress.currentLevel.number == 30)
         #expect(progress.currentLevelFraction == 1)

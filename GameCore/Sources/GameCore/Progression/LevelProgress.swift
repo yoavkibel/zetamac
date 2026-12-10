@@ -1,5 +1,5 @@
 /// Everything the map shows, computed from the rounds played so there is no counter to keep in sync.
-public struct Progress: Equatable, Sendable {
+public struct LevelProgress: Equatable, Sendable {
     public let table: LevelTable
     /// Total correct answers ever, practice included.
     public let xp: Int

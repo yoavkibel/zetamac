@@ -1,3 +1,4 @@
+import DesignSystem
 import GameCore
 import SwiftUI
 
@@ -20,6 +21,6 @@ struct PlayfieldView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.textBackgroundColor))
+        .background(Theme.white)
     }
 }

@@ -29,7 +29,7 @@ The app works offline. It has no accounts or analytics, and scores stay on your 
 
 ## Status
 
-Levels, XP and streaks work with a plain interface. The candy-style visual layer isn't built yet. See [docs/PLAN.md](docs/PLAN.md).
+The level map, XP, streaks and the candy-style interface are in place. The app has no icon yet, and there's no iOS target.
 
 ## Build and run
 
@@ -51,4 +51,5 @@ swift test --package-path GameCore
 ## Layout
 
 - `GameCore/` is a Swift package with problem generation, the round timer, scoring, levels and saving. It imports no UI framework, so an iOS app can reuse it.
-- `MacApp/` holds the SwiftUI views.
+- `DesignSystem/` is a Swift package with the SwiftUI components, the level map and the art, mirroring the [Figma file](https://www.figma.com/design/DwYi4tvgiqibsufIQy1zOQ/ZetaMac-Elements).
+- `MacApp/` composes the two panels.

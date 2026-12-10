@@ -1,6 +1,8 @@
 # MathRush: level map and progression plan
 
-Status: approved. Steps 1 and 2 of the build order are done.
+Status: built. All four steps of the build order are done.
+
+Differences from the plan below: `TileArt` was added in Figma so tile art can be exported without number labels. Path connectors are drawn in SwiftUI from the node positions, and only the left-tail speech bubble is used in the app.
 
 ## Where the code is now
 
@@ -12,7 +14,7 @@ The round itself works: Zetamac rules, per-keystroke checking, 120 s timer, sett
 GameCore/                      rules, state, persistence (no UI imports)
   Models/                      existing, plus Level
   Engine/                      RoundEngine, Scoring (stars now come from the level)
-  Progression/                 LevelTable, Progress, DailyStreak          new
+  Progression/                 LevelTable, LevelProgress, DailyStreak          new
   Persistence/                 GameStore, SwiftDataGameStore, Records,
                                LegacyJSONImport                           new
   GameModel.swift

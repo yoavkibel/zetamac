@@ -7,7 +7,7 @@ public struct MascotAdvice: Equatable, Sendable {
     public let message: String
     public let mood: Mood
 
-    public static func make(progress: Progress, summary: GameModel.Summary?) -> MascotAdvice {
+    public static func make(progress: LevelProgress, summary: GameModel.Summary?) -> MascotAdvice {
         let current = progress.currentLevel
         if let summary, let level = summary.level {
             if summary.completedNewLevel {
@@ -17,7 +17,8 @@ public struct MascotAdvice: Equatable, Sendable {
             }
             let short = level.target - summary.result.score
             if short > 0 {
-                return MascotAdvice(message: "So close! \(short) more to clear level \(level.number).", mood: .encouraging)
+                let opening = short <= 5 ? "So close! " : "Keep going! "
+                return MascotAdvice(message: opening + "\(short) more to clear level \(level.number).", mood: .encouraging)
             }
         }
         if progress.isMapComplete {
