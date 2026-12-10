@@ -7,10 +7,10 @@ import Observation
 public final class GameModel {
     /// The sidebar destinations.
     public enum Page: CaseIterable, Sendable {
-        case home, levels, training
+        case home, training
     }
 
-    /// Where the current page is in a round. Home never leaves `ready`.
+    /// Where the current page is in a round. Levels are played on Home, drills on Training.
     public enum Screen: Sendable {
         case ready, playing, results
     }
@@ -29,7 +29,7 @@ public final class GameModel {
         /// True when this round cleared a level for the first time.
         public let completedNewLevel: Bool
 
-        public var stars: Int { level?.stars(for: result.score) ?? 0 }
+        public var stars: Int { level?.stars(for: result) ?? 0 }
         public var personalBest: Int { max(result.score, previousBest ?? 0) }
         public var isNewBest: Bool { result.score > (previousBest ?? 0) }
     }
@@ -94,8 +94,8 @@ public final class GameModel {
         refreshStreak()
     }
 
-    public var advice: MascotAdvice {
-        MascotAdvice.make(progress: progress, summary: summary)
+    public var advice: MentorAdvice {
+        MentorAdvice.make(progress: progress, summary: summary)
     }
 
     /// Starts the first level not yet completed.
@@ -129,7 +129,8 @@ public final class GameModel {
     public func show(_ page: Page) {
         guard round == nil else { return }
         self.page = page
-        showReady()
+        summary = nil
+        screen = .ready
     }
 
     /// Another round of the same kind. After a first clear it moves on to the next level.
@@ -146,9 +147,9 @@ public final class GameModel {
 
     private func start(level: Level?, rules: GameSettings = .standard) {
         guard round == nil else { return }
-        page = level == nil ? .training : .levels
+        page = level == nil ? .training : .home
         let time = now()
-        round = RoundEngine(settings: rules, seed: makeSeed(), startTime: time)
+        round = RoundEngine(settings: rules, seed: makeSeed(), startTime: time, target: level?.target)
         roundLevel = level
         secondsLeft = rules.duration
         summary = nil
@@ -164,7 +165,7 @@ public final class GameModel {
         return solved
     }
 
-    /// Updates the countdown and ends the round when time is up.
+    /// Updates the countdown and ends the round when time is up or the level target is reached.
     public func tick() {
         guard let round else { return }
         let time = now()
@@ -183,10 +184,10 @@ public final class GameModel {
         screen = .ready
     }
 
-    /// Leaves the results of the last round.
+    /// Leaves the results of the last round. `summary` stays until the page changes or a new
+    /// round starts, so the map can still celebrate it.
     public func showReady() {
         guard round == nil else { return }
-        summary = nil
         screen = .ready
     }
 

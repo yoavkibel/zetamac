@@ -1,35 +1,35 @@
 import SwiftUI
 
+/// A line from someone, next to their portrait.
 public struct SpeechBubble: View {
+    let speaker: String
     let message: String
+    let tint: Color
 
-    /// The tail points left, toward the mascot.
-    public init(_ message: String) {
+    /// `tint` colors the speaker's name.
+    public init(_ message: String, speaker: String, tint: Color = Theme.gold) {
         self.message = message
+        self.speaker = speaker
+        self.tint = tint
     }
 
     public var body: some View {
-        Text(message)
-            .font(Theme.Fonts.body)
-            .foregroundStyle(Theme.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .padding(.leading, Self.tail)
-            .background(Bubble().fill(Theme.white).cardShadow())
-    }
-
-    private nonisolated static let tail: CGFloat = 11
-
-    private struct Bubble: Shape {
-        func path(in rect: CGRect) -> Path {
-            let box = CGRect(x: rect.minX + tail, y: rect.minY, width: rect.width - tail, height: rect.height)
-            var tip = Path()
-            tip.move(to: CGPoint(x: rect.minX, y: rect.midY))
-            tip.addLine(to: CGPoint(x: box.minX + 1, y: rect.midY - 8))
-            tip.addLine(to: CGPoint(x: box.minX + 1, y: rect.midY + 8))
-            tip.closeSubpath()
-            return Path(roundedRect: box, cornerRadius: Theme.Radius.medium).union(tip)
+        HStack(spacing: 12) {
+            Mentor()
+                .frame(width: 80, height: 80)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(speaker)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(tint)
+                Text(message)
+                    .font(Theme.Fonts.serif(16))
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
+        .padding(12)
+        .panel()
+        .accessibilityElement(children: .combine)
     }
 }

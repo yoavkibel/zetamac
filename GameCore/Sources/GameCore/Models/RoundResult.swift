@@ -9,10 +9,13 @@ public struct RoundResult: Codable, Identifiable, Equatable, Sendable {
     public let fastestAnswer: TimeInterval?
     /// `nil` for a training round.
     public let level: Int?
+    /// Seconds it took to reach the level's target. `nil` when the clock ran out, for training,
+    /// and for level rounds saved before levels ended at the target.
+    public let finishTime: TimeInterval?
 
     public init(
         id: UUID = UUID(), date: Date, settings: GameSettings, score: Int,
-        fastestAnswer: TimeInterval?, level: Int? = nil
+        fastestAnswer: TimeInterval?, level: Int? = nil, finishTime: TimeInterval? = nil
     ) {
         self.id = id
         self.date = date
@@ -20,9 +23,10 @@ public struct RoundResult: Codable, Identifiable, Equatable, Sendable {
         self.score = score
         self.fastestAnswer = fastestAnswer
         self.level = level
+        self.finishTime = finishTime
     }
 
     public var problemsPerMinute: Double {
-        Double(score) * 60 / Double(settings.duration)
+        Double(score) * 60 / (finishTime ?? Double(settings.duration))
     }
 }

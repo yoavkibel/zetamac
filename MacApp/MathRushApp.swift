@@ -11,7 +11,7 @@ struct MathRushApp: App {
             RootView(model: model)
                 .frame(minWidth: 1000, minHeight: 640)
         }
-        .defaultSize(width: 1180, height: 760)
+        .defaultSize(width: 1180, height: 820)
     }
 
     private static func makeModel() -> GameModel {

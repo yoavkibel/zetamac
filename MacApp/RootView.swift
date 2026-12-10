@@ -26,9 +26,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Theme.white)
-        // The candy palette is a light design.
-        .preferredColorScheme(.light)
+        .background(Theme.background)
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
             case .customDrill: CustomDrillSheet(model: model)
@@ -43,15 +41,14 @@ struct RootView: View {
     @ViewBuilder private var page: some View {
         switch model.page {
         case .home:
-            HomeView(model: model)
-        case .levels:
-            GeometryReader { geometry in
-                HStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if model.screen == .ready {
+                    HomeView(model: model)
+                } else {
                     PlayfieldView(model: model)
-                        .frame(width: geometry.size.width * 0.6)
-                    ProgressionPanel(model: model)
-                        .frame(width: geometry.size.width * 0.4)
                 }
+                YouPanel(model: model)
+                    .padding([.vertical, .trailing], 20)
             }
         case .training:
             if model.screen == .ready {
@@ -66,16 +63,14 @@ struct RootView: View {
 private extension GameModel.Page {
     var title: String {
         switch self {
-        case .home: "Home"
-        case .levels: "Levels"
+        case .home: "Career"
         case .training: "Training"
         }
     }
 
     var symbol: String {
         switch self {
-        case .home: "house.fill"
-        case .levels: "map.fill"
+        case .home: "chart.line.uptrend.xyaxis"
         case .training: "dumbbell.fill"
         }
     }

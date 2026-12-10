@@ -15,6 +15,20 @@ private func engine() -> RoundEngine {
         #expect(round.remaining(at: .seconds(5000)) == .zero)
     }
 
+    @Test func reachingTheTargetEndsTheRound() {
+        var round = RoundEngine(settings: .standard, seed: 5, startTime: .seconds(1000), target: 2)
+        for time in [1010, 1030] {
+            let solved = round.submit(String(round.problem.answer), at: .seconds(time))
+            #expect(solved)
+        }
+        #expect(round.isFinished(at: .seconds(1030)))
+        let extra = round.submit(String(round.problem.answer), at: .seconds(1031))
+        #expect(!extra)
+        let result = round.result(date: Date(), level: 1)
+        #expect(result.score == 2 && result.finishTime == 30)
+        #expect(result.problemsPerMinute == 4)
+    }
+
     @Test func answersAfterTheEndDoNotCount() {
         var round = engine()
         let answer = String(round.problem.answer)

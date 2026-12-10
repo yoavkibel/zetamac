@@ -10,14 +10,22 @@ public struct RoundEngine: Sendable {
     public private(set) var score = 0
     public private(set) var combo = 0
     public private(set) var fastestAnswer: Duration?
+    /// How long it took to reach `target`. `nil` until then, and always for a round without one.
+    public private(set) var finishTime: Duration?
+
+    /// Reaching this score ends the round early.
+    public let target: Int?
 
     private var generator: ProblemGenerator
+    private let startTime: Duration
     private let endTime: Duration
     private var problemShownAt: Duration
 
     public var settings: GameSettings { generator.settings }
 
-    public init(settings: GameSettings, seed: UInt64, startTime: Duration) {
+    public init(settings: GameSettings, seed: UInt64, startTime: Duration, target: Int? = nil) {
+        self.target = target
+        self.startTime = startTime
         var generator = ProblemGenerator(settings: settings, seed: seed)
         problem = generator.next()
         self.generator = generator
@@ -30,7 +38,7 @@ public struct RoundEngine: Sendable {
     }
 
     public func isFinished(at now: Duration) -> Bool {
-        now >= endTime
+        finishTime != nil || now >= endTime
     }
 
     /// Call on every keystroke. Returns `true` if the input solved the problem,
@@ -46,6 +54,7 @@ public struct RoundEngine: Sendable {
         fastestAnswer = min(fastestAnswer ?? taken, taken)
         problem = generator.next()
         problemShownAt = now
+        if score == target { finishTime = now - startTime }
         return true
     }
 
@@ -55,7 +64,8 @@ public struct RoundEngine: Sendable {
             settings: settings,
             score: score,
             fastestAnswer: fastestAnswer.map { $0 / .seconds(1) },
-            level: level
+            level: level,
+            finishTime: finishTime.map { $0 / .seconds(1) }
         )
     }
 }
