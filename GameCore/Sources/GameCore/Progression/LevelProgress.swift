@@ -26,6 +26,8 @@ public struct LevelProgress: Equatable, Sendable {
         isMapComplete = next == nil
     }
 
+    public var rank: Rank { Rank(level: currentLevel.number) }
+
     public func stars(on level: Level) -> Int {
         level.stars(for: bestScores[level.number] ?? 0)
     }
