@@ -10,6 +10,8 @@ struct RoundView: View {
         return model.round.map { Drill.title(for: $0.settings) } ?? ""
     }
 
+    private var duration: Int { model.round?.settings.duration ?? 1 }
+
     var body: some View {
         VStack(spacing: 24) {
             HStack {
@@ -20,7 +22,7 @@ struct RoundView: View {
             .font(Theme.Fonts.button)
 
             ProgressBar(
-                value: Double(model.secondsLeft) / Double(model.round?.settings.duration ?? 1),
+                value: Double(model.secondsLeft) / Double(duration),
                 tint: model.secondsLeft <= 10 ? Theme.loss : Theme.accent,
                 fullTint: Theme.accent)
                 .accessibilityLabel("Time left")
@@ -31,6 +33,13 @@ struct RoundView: View {
                     .foregroundStyle(Theme.inkSoft)
             }
             .font(Theme.Fonts.number(22))
+
+            if let level = model.roundLevel {
+                // Written as time on the clock, to compare with the countdown above.
+                Text("★★★ with \(duration - level.threeStarTime)s left · ★★ with \(duration - level.twoStarTime)s left")
+                    .font(Theme.Fonts.label)
+                    .foregroundStyle(Theme.gold)
+            }
 
             Spacer()
 

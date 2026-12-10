@@ -17,11 +17,17 @@ struct ResultsView: View {
                 if summary.level != nil {
                     StarRow(count: summary.stars).font(.largeTitle)
                 }
-                Text("\(result.score)")
+                // A cleared level is judged by its time, anything else by its score.
+                Text(result.finishTime.map(seconds) ?? "\(result.score)")
                     .font(Theme.Fonts.number(80))
                     .foregroundStyle(Theme.accent)
-                Text(summary.isNewBest ? "New personal best!" : "Personal best: \(summary.personalBest)")
-                    .foregroundStyle(Theme.inkSoft)
+                if let level = summary.level, result.finishTime != nil {
+                    Text("\(result.score) solved · ★★★ within \(level.threeStarTime) s")
+                        .foregroundStyle(Theme.inkSoft)
+                } else {
+                    Text(summary.isNewBest ? "New personal best!" : "Personal best: \(summary.personalBest)")
+                        .foregroundStyle(Theme.inkSoft)
+                }
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
                     GridRow {
                         Text("Problems per minute")
@@ -52,6 +58,10 @@ struct ResultsView: View {
         .font(Theme.Fonts.body)
         .foregroundStyle(Theme.ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func seconds(_ time: TimeInterval) -> String {
+        "\(time.formatted(.number.precision(.fractionLength(1)))) s"
     }
 
     private func title(_ summary: GameModel.Summary) -> String {

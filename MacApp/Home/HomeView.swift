@@ -36,7 +36,11 @@ struct HomeView: View {
                 else if progress.isCompleted(level) { .completed(stars: progress.stars(on: level)) }
                 else { .locked }
             var detail = "Level \(level.number), target \(level.target)"
-            if let best = progress.bestScores[level.number] { detail += ", best \(best)" }
+            if let time = progress.bestTimes[level.number] {
+                detail += ", fastest \(Int(time.rounded(.up))) seconds"
+            } else if let best = progress.bestScores[level.number] {
+                detail += ", best \(best)"
+            }
             if state == .locked { detail += ", locked" }
             let rank = Rank(level: level.number)
             let label: String? =
